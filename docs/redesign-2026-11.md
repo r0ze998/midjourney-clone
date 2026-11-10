@@ -277,3 +277,4 @@ iPhone 相当（390×844、3 倍）で全セクションを撮り、文字の大
 - 負荷と省電力：これまでどおり、近づいてから読み込み、見えている間だけ描く。重い端末は解像度を下げ、影を切るが、止めた絵にはしない。動きを減らす設定では操作したときだけ描き直す。外すときは形・材質・テクスチャ・影の描画先を解放する。
 - 代わりの絵 `public/media/globe-still.webp` を新しい球体から書き出し直した（880×880、透過）。
 - 作業前後の絵：`docs/globe-2026-11-10/`（`before-*.jpg` と `after-*.jpg`）。
+- 操作と省電力の確認は `scripts/globe-qa.mjs` で再現できる（`CHROME_PATH=… node scripts/globe-qa.mjs http://localhost:3217 dev|prod 結果.json`）。2026-11-10 の結果は `docs/globe-2026-11-10/qa-result-dev.json`（36 項目）と `qa-result-prod.json`（35 項目。`?no-webgl` は開発時だけ）で、どちらも失敗 0。

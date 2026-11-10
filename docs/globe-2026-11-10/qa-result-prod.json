@@ -1,0 +1,213 @@
+{
+  "base": "http://localhost:3217",
+  "mode": "prod",
+  "date": "2026-11-10T13:59:04.978Z",
+  "total": 35,
+  "passed": 35,
+  "failed": 0,
+  "info": {
+    "desktop": {
+      "width": 1232,
+      "height": 1232,
+      "buildMs": 77.3
+    },
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)",
+    "mobile /": {
+      "width": 612,
+      "height": 612,
+      "buildMs": 50.5
+    },
+    "mobile /en": {
+      "width": 612,
+      "height": 612,
+      "buildMs": 47.7
+    },
+    "weak（コア 2）": {
+      "width": 704,
+      "height": 704,
+      "buildMs": 48.3
+    },
+    "software GL（SwiftShader）": {
+      "width": 704,
+      "height": 704,
+      "buildMs": 78.3
+    }
+  },
+  "checks": [
+    {
+      "name": "desktop: 自動回転（札が動く）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 保管+輸送中=300",
+      "pass": true,
+      "detail": "[290,10,300]"
+    },
+    {
+      "name": "desktop: 8 秒間ずっと 300、輸送中の量が変わる",
+      "pass": true,
+      "detail": "10,5,15"
+    },
+    {
+      "name": "desktop: ドラッグで回る",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 掴んでいる間は自動回転しない",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 操作後に自動回転へ戻る",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 矢印キー（左右）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 矢印キー（上下）でページが動かない",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: キー操作後に自動回転へ戻る",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 画面外では描かない",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 画面に戻ると再開",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 非表示のタブでは描かない",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 表示に戻ると再開",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: 横スクロールなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: コンソールエラーなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /: 自動回転",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /: 縦スワイプでページがスクロール",
+      "pass": true,
+      "detail": "373px"
+    },
+    {
+      "name": "mobile /: 横スワイプで回る（ページは動かない）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /: 操作後に自動回転へ戻る",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /: 保管+輸送中=300",
+      "pass": true,
+      "detail": "[285,15,300]"
+    },
+    {
+      "name": "mobile /: 横スクロールなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /: コンソールエラーなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /en: 自動回転",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /en: 縦スワイプでページがスクロール",
+      "pass": true,
+      "detail": "382px"
+    },
+    {
+      "name": "mobile /en: 横スワイプで回る（ページは動かない）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /en: 操作後に自動回転へ戻る",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /en: 保管+輸送中=300",
+      "pass": true,
+      "detail": "[285,15,300]"
+    },
+    {
+      "name": "mobile /en: 横スクロールなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile /en: コンソールエラーなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced-motion: 自動では動かない",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced-motion: キー操作では描き直す",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced-motion: 保管+輸送中=300",
+      "pass": true,
+      "detail": "[290,10,300]"
+    },
+    {
+      "name": "reduced-motion: コンソールエラーなし",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "weak（コア 2）: 動き続ける",
+      "pass": true,
+      "detail": "704x704"
+    },
+    {
+      "name": "software GL（SwiftShader）: 動き続ける",
+      "pass": true,
+      "detail": "704x704"
+    }
+  ]
+}
