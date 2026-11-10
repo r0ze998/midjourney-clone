@@ -56,7 +56,7 @@ export default function WorldGlobe({ ui }: { ui: Ui }) {
           return;
         }
         const THREE = await import('three');
-        const { buildGlobe } = await import('../model3d/globe3d');
+        const { buildGlobe, SUN_DIR } = await import('../model3d/globe3d');
         if (cancelled) return;
         const capture = new URLSearchParams(window.location.search).has('capture');
         const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,33 +66,56 @@ export default function WorldGlobe({ ui }: { ui: Ui }) {
         let lowResolution = weak;
 
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: capture });
+        let disposeGlobe: (() => void) | null = null;
+        let disposeShadow: (() => void) | null = null;
         disposeRenderer = () => {
           disposeRenderer = null;
+          disposeGlobe?.();
+          disposeShadow?.();
           renderer.dispose();
         };
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.03;
+        renderer.toneMappingExposure = 1.08;
         renderer.setClearColor(0x000000, 0);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
         camera.position.set(0, 0, 4.6);
-        // 暗い模型のまま、裏側へ回した集落も読める程度に前面を補う。
-        scene.add(new THREE.HemisphereLight('#788da7', '#142019', 0.65));
-        const moon = new THREE.DirectionalLight('#dfe7ff', 2.35);
-        moon.position.set(-3.6, 2.2, 2.6);
-        scene.add(moon);
-        const fill = new THREE.DirectionalLight('#bed7cc', 0.65);
+        const rich = !still && !weak && window.innerWidth >= 768;
+        // 左上の手前からの主光源。影の側は、空の色の環境光と右手前の補助光で読めるように残す。
+        scene.add(new THREE.HemisphereLight('#a9c2d6', '#1b2b24', 0.85));
+        const sun = new THREE.DirectionalLight('#fff0dc', 2.7);
+        sun.position.copy(SUN_DIR).multiplyScalar(5);
+        scene.add(sun);
+        const fill = new THREE.DirectionalLight('#a8d8c8', 0.42);
         fill.position.set(2.8, 0.3, 3.5);
         scene.add(fill);
-        const rim = new THREE.DirectionalLight('#ffd6a6', 0.45);
+        const rim = new THREE.DirectionalLight('#9fd8cc', 0.26);
         rim.position.set(3.5, -0.6, -2.4);
         scene.add(rim);
+        // 木・山・家・雲の影（余裕のある端末だけ）
+        const setShadows = (on: boolean) => {
+          renderer.shadowMap.enabled = on;
+          sun.castShadow = on;
+        };
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.left = sun.shadow.camera.bottom = -1.2;
+        sun.shadow.camera.right = sun.shadow.camera.top = 1.2;
+        sun.shadow.camera.near = 3.6;
+        sun.shadow.camera.far = 6.4;
+        sun.shadow.bias = -0.0006;
+        sun.shadow.normalBias = 0.006;
+        sun.shadow.intensity = 0.72;
+        setShadows(rich);
+        // 影の描画先は renderer.dispose() では消えないので、自分で解放する
+        disposeShadow = () => sun.shadow.dispose();
 
         const tb = performance.now();
-        const globe = buildGlobe({ rich: !still && !weak && window.innerWidth >= 768 });
+        const globe = buildGlobe({ rich });
         const buildMs = performance.now() - tb;
         performance.measure('yk-globe-build', { start: tb, end: tb + buildMs });
+        disposeGlobe = globe.dispose;
         scene.add(globe.root);
 
         // 札（集落名と在庫）
@@ -214,6 +237,7 @@ export default function WorldGlobe({ ui }: { ui: Ui }) {
             if (frames > 2) cost += Math.max(performance.now() - t0, dt * 1000);
             if (frames === 12 && cost / 10 > 50 && !lowResolution) {
               lowResolution = true;
+              setShadows(false);
               size = { w: 0, h: 0 };
               resize();
               st = draw(GLOBE_START + clock);
