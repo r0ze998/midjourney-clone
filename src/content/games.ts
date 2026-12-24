@@ -60,10 +60,16 @@ export const games: Game[] = [
     links: [{ kind: 'play', label: PLAY, href: 'https://www.spawn.co/@ykkz/babel-market', note: 'Spawn' }],
   },
   {
-    // 出典：持ち主からのリンク（itch.io）。作品ページは自動の読み取りを断るため、説明・画像は持ち主から届いてから足す
+    // 出典：持ち主からのリンク（itch.io）と、持ち主から届いたキービジュアル（紹介文はその中の一文）。年・技術は未確認
     id: 'koma',
-    name: 'koma',
+    name: 'KOMA',
     tags: ['itch.io'],
+    desc: {
+      ja: '駒にステッカーを貼って、王冠を捕まえる。',
+      en: 'Sticker your pieces. Catch the Crown.',
+    },
+    image: '/media/games/koma.webp',
+    imageAlt: { ja: 'KOMA のキービジュアル。木の盤の上の駒と王冠', en: 'KOMA key art: pieces and a crown on a wooden board' },
     links: [{ kind: 'play', label: PLAY, href: 'https://r0ze998.itch.io/koma', note: 'itch.io' }],
   },
   {
