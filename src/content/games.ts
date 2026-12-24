@@ -60,6 +60,20 @@ export const games: Game[] = [
     links: [{ kind: 'play', label: PLAY, href: 'https://www.spawn.co/@ykkz/babel-market', note: 'Spawn' }],
   },
   {
+    // 出典：Spawn の作品ページ（2026-12-24 に公開、ジャンル Deckbuilder・Strategy。説明は作品ページの文）
+    id: 'out-of-print',
+    name: 'OUT OF PRINT',
+    year: '2026',
+    tags: ['Browser', 'Deckbuilder', 'Strategy', 'Spawn'],
+    desc: {
+      ja: '10種のカードを集めて、島を脱出しよう。どのカードも、数には限りがある。',
+      en: 'Collect ten kinds of cards and escape the island. Every card is limited in number.',
+    },
+    image: '/media/games/out-of-print.webp',
+    imageAlt: { ja: 'OUT OF PRINT のキーアート。カードの文字のタイトルと南の島々', en: 'OUT OF PRINT key art: a title spelled on cards over tropical islands' },
+    links: [{ kind: 'play', label: PLAY, href: 'https://www.spawn.co/@ykkz/out-of-print', note: 'Spawn' }],
+  },
+  {
     // 出典：持ち主からのリンク（itch.io）と、持ち主から届いたキービジュアル（紹介文はその中の一文）。年・技術は未確認
     id: 'koma',
     name: 'KOMA',
