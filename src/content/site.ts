@@ -143,6 +143,22 @@ export type Content = {
   company: { label: string; heading: string; body: string[]; rowsLabel: string; rows: Row[] };
   contact: { label: string; heading: string; body: string; links: Link[] };
   footer: { top: string };
+  /** ゲーム一覧のページ（/games） */
+  games: {
+    navLabel: string;
+    meta: { title: string; description: string };
+    label: string;
+    heading: string;
+    lead: string;
+    count: (n: number) => string;
+    filterLabel: string;
+    all: string;
+    linksLabel: string;
+    noImage: string;
+    /** トップの Wylls の欄から一覧へ */
+    more: string;
+    home: string;
+  };
 };
 
 const ja: Content = {
@@ -358,6 +374,23 @@ const ja: Content = {
     ],
   },
   footer: { top: 'ページの先頭へ' },
+  games: {
+    navLabel: 'Games',
+    meta: {
+      title: 'ゲーム | 株式会社雪風',
+      description: '株式会社雪風がつくっているゲームの一覧。ブラウザで遊べる作品と、開発中の作品。',
+    },
+    label: 'GAMES',
+    heading: 'Games',
+    lead: '雪風がつくっているゲームの一覧です。ブラウザで遊べるものから、試験中のものまで。',
+    count: (n) => `${n} 作品`,
+    filterLabel: '技術・遊び方で絞り込む',
+    all: 'すべて',
+    linksLabel: 'リンク',
+    noImage: '画像は準備中',
+    more: 'ほかのゲームを見る',
+    home: 'トップへ',
+  },
 };
 
 const en: Content = {
@@ -560,6 +593,23 @@ const en: Content = {
     ],
   },
   footer: { top: 'Back to top' },
+  games: {
+    navLabel: 'Games',
+    meta: {
+      title: 'Games | Yukikaze Inc.',
+      description: 'Games made by Yukikaze Inc.: some you can play in your browser today, some still in testing.',
+    },
+    label: 'GAMES',
+    heading: 'Games',
+    lead: 'The games Yukikaze is making, from ones you can play in your browser today to ones still in testing.',
+    count: (n) => `${n} ${n === 1 ? 'game' : 'games'}`,
+    filterLabel: 'Filter by tech or format',
+    all: 'All',
+    linksLabel: 'Links',
+    noImage: 'Image coming soon',
+    more: 'See our other games',
+    home: 'Home',
+  },
 };
 
 export const content: Record<Lang, Content> = { ja, en };

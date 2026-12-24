@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from 'next';
 import { content, site, type Lang } from '../content/site';
 
-const paths: Record<Lang, string> = { ja: '/', en: '/en' };
+type Page = 'home' | 'games';
+const PATHS: Record<Page, Record<Lang, string>> = {
+  home: { ja: '/', en: '/en' },
+  games: { ja: '/games', en: '/en/games' },
+};
 
 export const viewport: Viewport = {
   themeColor: '#050706',
 };
 
-export function buildMetadata(lang: Lang): Metadata {
-  const { meta } = content[lang];
+export function buildMetadata(lang: Lang, page: Page = 'home'): Metadata {
+  const meta = page === 'home' ? content[lang].meta : { ...content[lang].meta, ...content[lang].games.meta };
+  const paths = PATHS[page];
   const ogImage = {
     url: `/og/${lang}.jpg`,
     width: 1200,

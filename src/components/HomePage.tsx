@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import type { ReactNode } from 'react';
 import WorldStage from './WorldStage';
 import Rain from './Rain';
@@ -6,6 +5,7 @@ import ModelControls, { ModelConsole, ModelReadout, ScrubArea } from './ModelCon
 import ExternalLink from './ExternalLink';
 import FilmCollage from './FilmCollage';
 import Intro from './Intro';
+import { SiteHeader, SiteFooter, gamesHref } from './SiteHeader';
 import WorldGlobe from './WorldGlobe';
 import { content, site, type Lang } from '../content/site';
 import { organizationJsonLd } from '../lib/metadata';
@@ -67,29 +67,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
       />
       <WorldStage stillSrc="/media/model-still.webp" stillAlt={c.model.description} />
 
-      <header className="sticky top-0 z-30 border-b border-rule/70 bg-paper/85 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:h-16 lg:px-12">
-          <a href={lang === 'ja' ? '/' : '/en'} className="flex min-h-11 items-center gap-2.5">
-            <Image src="/images/logo.png" alt="" width={22} height={22} className="invert mix-blend-screen" priority />
-            <span className="serif text-[0.9375rem] tracking-[0.08em]">{c.name}</span>
-          </a>
-          <nav aria-label="Main" className="flex items-center gap-5 md:gap-7">
-            {c.nav.map(({ label, href }) => (
-              <a key={href} href={href} className="label hidden min-h-11 items-center !text-ink-2 transition-colors hover:!text-ink md:flex">
-                {label}
-              </a>
-            ))}
-            <a
-              href={c.langSwitch.href}
-              hrefLang={c.langSwitch.hrefLang}
-              lang={c.langSwitch.hrefLang}
-              className="label flex min-h-11 items-center !text-ink transition-colors hover:!text-ai-ink"
-            >
-              {c.langSwitch.label}
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader lang={lang} page="home" />
 
       <main id="main" tabIndex={-1} className="outline-none">
         {/* 1. ヒーロー：模型を操作できる */}
@@ -233,6 +211,10 @@ export default function HomePage({ lang }: { lang: Lang }) {
                     </li>
                   ))}
                 </ul>
+                <a href={gamesHref(lang)} className="row-link mt-6 !border-t-0">
+                  <span className="font-mono text-sm text-signal">{c.games.more}</span>
+                  <span aria-hidden="true" className="ml-auto font-mono text-sm text-signal">→</span>
+                </a>
               </div>
 
             </div>
@@ -351,16 +333,7 @@ export default function HomePage({ lang }: { lang: Lang }) {
         </section>
       </main>
 
-      <footer className="border-t border-rule bg-paper">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 py-6 text-[0.6875rem] text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <p className="font-mono tracking-[0.06em]">
-            © {new Date().getFullYear()} {lang === 'ja' ? '株式会社雪風' : 'Yukikaze Inc.'}
-          </p>
-          <a href="#top" className="label inline-flex min-h-11 items-center !text-ink-3 transition-colors hover:!text-ink">
-            {c.footer.top} <span aria-hidden="true" className="ml-2">↑</span>
-          </a>
-        </div>
-      </footer>
+      <SiteFooter lang={lang} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd(lang)) }} />
     </>

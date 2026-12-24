@@ -278,3 +278,17 @@ iPhone 相当（390×844、3 倍）で全セクションを撮り、文字の大
 - 代わりの絵 `public/media/globe-still.webp` を新しい球体から書き出し直した（880×880、透過）。
 - 作業前後の絵：`docs/globe-2026-11-10/`（`before-*.jpg` と `after-*.jpg`）。
 - 操作と省電力の確認は `scripts/globe-qa.mjs` で再現できる（`CHROME_PATH=… node scripts/globe-qa.mjs http://localhost:3217 dev|prod 結果.json`）。2026-11-10 の結果は `docs/globe-2026-11-10/qa-result-dev.json`（36 項目）と `qa-result-prod.json`（35 項目。`?no-webgl` は開発時だけ）で、どちらも失敗 0。
+
+## ゲーム一覧のページ（2026-12-24）
+
+- `/games`・`/en/games` を足した。作品のデータは `src/content/games.ts` だけにある。作品を足すときは、ここに 1 件足し、画像（16:9、960×540 の webp）を `public/media/games/` に置く。
+- 載せた作品と出典：
+  - Wylls：Game Jolt の作品ページの説明（遊ぶ）、紹介サイト、GitHub。画像は Game Jolt のサムネイル。
+  - BABEL MARKET：Spawn の作品ページの説明とジャンル。画像は同ページの OG 画像。
+  - koma：itch.io のリンクだけ。作品ページが自動の読み取りを断るため、説明・年・画像は持ち主から届いてから足す（今は名前だけの札）。
+  - 0xARK・0xCIV：以前このサイトに載せていた文面（63c96d3 で外したもの）。画像は公開中のページを撮ったもの。
+- ヘッダー・フッターは `SiteHeader.tsx` に切り出し、トップと一覧で共通にした。nav に Games を足した（スマホでも見える）。言語の切り替えは同じページのもう一方の言語へ向く。
+- トップの Wylls の欄の下に「ほかのゲームを見る →」を足した。
+- 導入の覆い（`introGate.ts`）は、トップ（`/`・`/en`）だけで立てる。
+- 絞り込みは技術・遊べる場所の札で、URL の `?tech=` に残る（戻る・共有で同じ絞り込み）。
+- 画像は `next/image` を使わず、書き出し済みの webp をそのまま読む（公開先に画像の変換がなくても出るように）。
