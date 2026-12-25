@@ -46,14 +46,14 @@ export const games: Game[] = [
     ],
   },
   {
-    // 出典：Spawn の作品ページ（2026-12-24 に公開、ジャンル Strategy・Party Game）
+    // 出典：Spawn の作品ページ（2026-12-24 に公開、ジャンル Strategy・Party Game）。説明は 2026-12-25 の更新（On Your Head）後のもの
     id: 'babel-market',
     name: 'BABEL MARKET',
     year: '2026',
     tags: ['Browser', 'Strategy', 'Party', 'Spawn'],
     desc: {
-      ja: '自分の台に金を積み上げる。塔が高いほど稼げるが、そのぶん嵐にさらわれやすい。空と気圧計を読んで、換金するか、まだ積むか。それぞれに癖のある 3 人の島民がとなりで遊ぶ。',
-      en: 'Stack gold on your pad: the taller the tower, the more it pays, and the sooner the storm takes it. Read the sky and the barometer, then bank it or ride it out. Three islanders play beside you, each with a habit of their own.',
+      ja: '金の上を走ると、頭の上に積み上がる。積むほど一本ごとの値打ちは上がるが、支えるのは難しくなる。急に曲がる、ぶつかる、風にあおられる。それだけで全部崩れる。柱まで運べば確定。嵐のあいだは金庫が倍払う。',
+      en: 'Run over gold and it stacks on your head. Every bar is worth more than the last, and harder to keep up: turn too fast, get bumped or catch the wind, and it all comes down. Carry it to the column to bank it. In a storm the vault pays double.',
     },
     image: '/media/games/babel-market.webp',
     imageAlt: { ja: 'BABEL MARKET のキーアート。嵐の海と金の塔', en: 'BABEL MARKET key art: a stormy sea and a tower of gold' },
@@ -72,6 +72,59 @@ export const games: Game[] = [
     image: '/media/games/out-of-print.webp',
     imageAlt: { ja: 'OUT OF PRINT のキーアート。カードの文字のタイトルと南の島々', en: 'OUT OF PRINT key art: a title spelled on cards over tropical islands' },
     links: [{ kind: 'play', label: PLAY, href: 'https://www.spawn.co/@ykkz/out-of-print', note: 'Spawn' }],
+  },
+  {
+    // 出典：Spawn の作品ページ（2026-12-24 に公開、ジャンル Strategy・Sim・Sandbox。説明は作品ページの文）
+    id: 'tax-riot',
+    name: 'TAX & RIOT',
+    year: '2026',
+    tags: ['Browser', 'Strategy', 'Sim', 'Sandbox', 'Spawn'],
+    desc: {
+      ja: '小さな島の新任の大臣になる。大統領は金の像がほしい。お金を刷って金を買い、5 日ごとの注文に応えなければクビ。刷るほどパンも金も高くなり、150 人の島民が自分の計算で働き、売り買いし、飢え、暴動を起こす。筋書きはない。ひとりでも、友だち 3 人まで政府を分け合っても遊べる。',
+      en: 'You are the new minister of a tiny island, and the President wants his statue. In gold. Print the money, buy the gold, fill an order every 5 days, or lose your job. Printing makes bread and gold dearer, and 150 islanders work, trade, starve and riot by their own arithmetic. Nothing is scripted. Play alone, or split the government with up to 3 friends.',
+    },
+    image: '/media/games/tax-riot.webp',
+    imageAlt: { ja: 'TAX & RIOT のキーアート。島の広場と官邸', en: 'TAX & RIOT key art: an island square and a government building' },
+    links: [{ kind: 'play', label: PLAY, href: 'https://www.spawn.co/@ykkz/tax-riot', note: 'Spawn' }],
+  },
+  {
+    // 出典：作品ページ（earth-2026-2100.vercel.app/vow）の説明と画面の文。ページに「試作」とある。年・技術は未確認
+    id: 'earth-2026-2100',
+    name: 'EARTH 2026→2100',
+    tags: ['Browser', 'Sim', 'Prototype'],
+    desc: {
+      ja: '全員で一つの地球を生きる、SF の人生シムと予測市場。未来の予言に Karma を賭けて世界を動かす。ただし世界を動かすほど、自分の命が削れる。試作版。',
+      en: 'One Earth that everyone lives on together: a sci-fi life sim crossed with a prediction market. Bet your Karma on a prophecy and move the world, but the more you move it, the more of your own life it costs. A prototype.',
+    },
+    image: '/media/games/earth-2026-2100.webp',
+    imageAlt: { ja: 'EARTH 2026→2100 の画面。「世界を、どこへ動かして死ぬか。」と 3 つの予言', en: 'EARTH 2026→2100 screen: a headline and three prophecies to bet on' },
+    links: [{ kind: 'play', label: PLAY, href: 'https://earth-2026-2100.vercel.app/vow', note: 'earth-2026-2100.vercel.app' }],
+  },
+  {
+    // 出典：作品ページ（guilty-is-human.vercel.app）のタイトル画面の文。年・技術は未確認
+    id: 'guilty-is-human',
+    name: 'GUILTY IS HUMAN',
+    tags: ['Browser', 'Story'],
+    desc: {
+      ja: '罪だけが、人間である証になる。音ありでの本編がおすすめ。',
+      en: 'Only your sins prove you’re human. The main story is best with sound.',
+    },
+    image: '/media/games/guilty-is-human.webp',
+    imageAlt: { ja: 'GUILTY IS HUMAN のタイトル画面。提灯の下の登場人物たち', en: 'GUILTY IS HUMAN title screen: the cast under paper lanterns' },
+    links: [{ kind: 'play', label: PLAY, href: 'https://guilty-is-human.vercel.app', note: 'guilty-is-human.vercel.app' }],
+  },
+  {
+    // 出典：作品ページ（cultural-shrine-village-starknet.netlify.app）の題名と説明。年・技術は未確認
+    id: '8000000',
+    name: '8000000',
+    tags: ['Browser', 'App'],
+    desc: {
+      ja: '祈ると木が育ち、神社に参拝すると境内がひらける。全国の神社をめぐって、自分の神社を育てるアプリ。',
+      en: 'Pray and a tree grows; visit a shrine and your grounds open up. An app for growing your own shrine as you visit shrines across Japan.',
+    },
+    image: '/media/games/8000000.webp',
+    imageAlt: { ja: '8000000 の画面。雪の浮島の上の神社の境内', en: '8000000 screen: shrine grounds on a snowy floating island' },
+    links: [{ kind: 'play', label: PLAY, href: 'https://cultural-shrine-village-starknet.netlify.app', note: 'netlify.app' }],
   },
   {
     // 出典：持ち主からのリンク（itch.io）と、持ち主から届いたキービジュアル（紹介文はその中の一文）。年・技術は未確認
