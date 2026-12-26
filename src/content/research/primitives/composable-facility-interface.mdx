@@ -1,0 +1,108 @@
+---
+title: composable-facility-interface：別のゲームの施設を呼び出す最小の口
+date: 2026-12-26
+lang: ja
+tags: [施設, 規格, TypeScript, ゲーム経済]
+summary: 育て屋・闇金・賭場のような施設を、別のゲームから同じ手順で使うための口です。約束する前に、起こりうる結果がすべて見えます。
+kind: facility
+version: 0.1.0
+demo: shared-facility
+en:
+  title: "composable-facility-interface: a minimal way to call facilities in other games"
+  summary: One procedure for using a nursery, a lender or a casino that lives in someone else's game. Every possible outcome is visible before anyone agrees to it.
+---
+
+## 何を解くか
+
+施設は、機能として見れば「何かを渡すと、何かが起こる場所」です。育て屋は生き物を預かって育て、闇金は担保を取って金を貸し、賭場は賭け金を増やすか、なくします。
+
+これを別のゲームから使えるようにするとき、いちばん難しいのは呼び出し方ではありません。**相手の施設を信用してよいかを、呼ぶ前に確かめられるか**です。そこで、この口は先に見積もりを出させます。
+
+## 4つの口
+
+| 口 | すること |
+|---|---|
+| `describe` | 名前、通貨、受けられる注文と、いま約束できる残りの額を答える |
+| `quote` | 起こりうる結果を、確率つきで全部並べる。何も変えない |
+| `execute` | 見積もりに同意して実行する。動いたものを受領書で返す |
+| `settle` | あとで受け取る約束（引換券）を果たす |
+
+育て屋の「2日後に受け取る」や、闇金の「3日後までに返す」は、`execute`が返す引換券に入っています。
+
+## 2つのゲームから使ってみる
+
+<Demo name="shared-facility">
+  架空の2つのゲームから、同じ賭場・闇金・育て屋を呼ぶ。金庫は1つなので、片方のゲームで大きな当たりが出ると、もう片方のゲームで受けられる賭け金も小さくなる。
+</Demo>
+
+当たりが出て金庫が減ると、500枚の賭けは断られ、代わりに受けられる額が返ってきます。
+
+## 施設を書く
+
+書くのは`plan`だけです。申し出を受け取り、起こりうる結果をすべて返すか、受けない理由を文で返します。
+
+```ts
+import { checkFacility, openFacility } from './lib/composable-facility-interface/facility';
+
+const inn = () => openFacility({
+  name: 'Inn', currency: 'credit', vault: 0,
+  actions: {
+    stay: {
+      needs: 'money: 20',
+      plan: ({ money = 0 }) => money !== 20 ? 'A night costs 20' : {
+        takes: { money },
+        outcomes: [{ p: 1, gives: { things: [{ type: 'inn:breakfast', amount: 1, grade: 0.2 }] } }],
+      },
+    },
+  },
+});
+
+checkFacility(inn, [{ id: '1', caller: 'racer:ken', action: 'stay', offer: { money: 20 } }]); // []
+```
+
+`checkFacility`は、守れていない決まりを文で返します。空なら合格です。`openFacility`を使わずに書いた施設や、よそのゲームの施設も、同じ関数で調べられます。
+
+## 呼び出す
+
+```ts
+import { isRefusal } from './lib/composable-facility-interface/facility';
+
+const quote = facility.quote({ id: crypto.randomUUID(), caller: 'racer:ken', action: 'bet', offer: { money: 500 } }, { now: turn });
+
+if (isRefusal(quote)) {
+  show(quote.why, quote.most); // 受けられる額があれば most に入る
+} else if (await playerAgrees(quote.outcomes)) {
+  const receipt = facility.execute(quote, { now: turn, roll: fairRandom() });
+  if (!isRefusal(receipt)) moveAllAtOnce(receipt.took, receipt.gave);
+}
+```
+
+時刻（`now`）と運（`roll`）は、両方のゲームが信用する進行役が渡します。遊ぶ側も施設の側も選べません。見積もりは、同じ`now`の間だけ使えます。
+
+## 守られる7つの決まり
+
+1. 見積もりは、何も変えない。
+2. 結果の確率は、合わせて1になる。金額と個数は整数にする。
+3. 最悪の場合の支払いが金庫を超える約束は、しない。
+4. 実行すると、見積もりに書いたとおりのことが起こる。
+5. 帳尻が合う。あとで払う約束の額は、その場で金庫から取り分ける。
+6. 同じ注文は、2回届いても1回しか動かない。
+7. 引換券は、決められた期間に1回だけ使える。
+
+3は、[経済実験 #01](/research/logs/contract-block-01-insurance-casino)から持ち帰った決まりです。払えない約束が1つあると、それを当てにした店まで倒れました。`describe`が返す額も同じ理由で、看板の金庫ではなく、もう約束した分を引いた残りにしています。
+
+## まだ決めていないこと
+
+- **ほかの施設の結果で払う施設。** 保険のように、よその賭場の負けを見て払う約束は、0.1では書けません。
+- **本人かどうか。** `caller`を名乗っているのが本人か、引換券を出したのが持ち主かは、進行役が確かめます。
+- **運び方。** HTTPで呼ぶか、台帳の上で動かすかは決めていません。ここにあるのは、どちらの上にも置ける形だけです。
+- **金庫の額の証明。** 施設が答える残りの額が本当かどうかは、`checkFacility`で中身を動かせる場合にしか確かめられません。
+- **通貨の両替と、返さない客の扱い。** 見本の闇金は、よそのゲームまで取り立てに行けないので、先に担保を預かります。
+
+## ファイル
+
+```ts file="lib/composable-facility-interface/facility.ts" src="primitives/composable-facility-interface/facility.ts"
+```
+
+```ts file="lib/composable-facility-interface/examples.ts" src="primitives/composable-facility-interface/examples.ts"
+```

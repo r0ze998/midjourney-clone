@@ -1,0 +1,50 @@
+---
+title: EVE Frontier (Smart Assemblies)
+date: 2026-12-26
+lang: ja
+tags: [施設, 権限, オンチェーンゲーム, AIエージェント]
+summary: プレイヤーが建てた施設に、自分で決めた条件を付けられる宇宙のゲーム。施設の種類ごとの作りを捨て、「条件の並び」へ作り直した過程が参考になります。
+source: https://docs.evefrontier.com/
+checked: 2026-12-26
+en:
+  title: EVE Frontier (Smart Assemblies)
+  summary: A space game where players attach their own rules to the facilities they build. Smart Assemblies was the name up to Cycle 7. In Cycle 8 the design moved from one program per facility type to actions made of a list of requirements.
+  borrow: Define a facility by what must be true for something to happen, not by what kind of building it is. When requirements are data, owners can rearrange them without writing code, and requirements can be stacked.
+  gap: An item's identity includes the server it belongs to. The documents we read do not say how to carry items into another game, or how a facility can state how much it can still pay when other facilities depend on it.
+---
+
+## 概要
+
+プレイヤーが建てた倉庫やゲートに、自分で決めた条件を付けられる宇宙のゲームです。Smart AssembliesはCycle 7までの呼び名で、施設の種類ごとに専用のプログラムがありました。いまのCycle 8では、1つの行為を「条件の並び」で表す形に作り直されています。
+
+Cycle 7では、倉庫・ゲート・砲台・電力の施設がそれぞれ別のプログラムで、外から足せる拡張は1つずつでした。公式の文書は、作り直した理由をこう書いています。
+
+> A rule was tied to one assembly's function, so it couldn't be reused or combined with others.
+> （条件が施設の働きに縛られていて、使い回すことも、ほかの条件と組み合わせることもできなかった）
+
+Cycle 8の施設は、部品（モジュール）と行為の集まりです。行為は、満たすべき条件の一覧として書かれ、全部がそろったときだけ、まとめて一度に実行されます。条件はデータなので、持ち主はプログラムを公開し直さずに変えられます。条件が条件を足すこともできます。
+
+アイテムは、サーバー・種類・個体差の3つで見分け、まったく同じ物だけが重なります。数はすべて整数です。
+
+## 雪風視点で真似る点
+
+施設を「何の建物か」ではなく、「何を満たせば、何が起こるか」で決めること。条件がデータなら、持ち主はプログラムを書かずに組み替えられ、条件どうしを重ねることもできます。
+
+- **全部そろったときだけ、まとめて動かす。** 途中まで進んで止まる取引がなくなる。[composable-facility-interface](/research/primitives/composable-facility-interface)の受領書も、一度に全部動かす前提にした。
+- **同じ物だけを重ねる。** 個体差のあるアイテムを、うっかり混ぜない。[composable-item-schema](/research/primitives/composable-item-schema)の`stackable`は、この決まりを借りている。
+- **AIの入口を文書と一緒に出す。** 各ページのMarkdown版、llms.txt、MCP、AGENTS.mdがそろっている。
+
+## 残っている空白
+
+アイテムの身元には、属しているサーバーの名前が含まれます。別のゲームへ持ち込むときの扱いは、読んだ範囲の文書にはありませんでした。施設どうしが頼り合うときに「いま、いくらまで払えるか」を伝える共通の項目も、見つかりませんでした。
+
+2026年12月の時点で、Cycle 8は開発の途中です。ゲートと砲台はまだなく、外の作り手がモジュールを足すこともできません。
+
+## 参照した資料
+
+- [Cycle 8の説明](https://docs.evefrontier.com/cycle-8/8)
+- [モジュール式の構造](https://docs.evefrontier.com/cycle-8/8/modular-architecture)と[その使い道](https://docs.evefrontier.com/cycle-8/8/modularity-use-cases)
+- [アイテム・燃料・単位](https://docs.evefrontier.com/cycle-8/8/items-fuel-and-units)
+- [権限と条件の一覧](https://docs.evefrontier.com/cycle-8/8/access-control-and-manifests)
+- [AIエージェントと作る](https://docs.evefrontier.com/cycle-8/8/building-with-an-ai-agent)
+- [Cycle 7の説明（終了した版）](https://docs.evefrontier.com/cycle-7-historic/7/introduction)

@@ -159,6 +159,42 @@ export type Content = {
     more: string;
     home: string;
   };
+  /** 研究の置き場（/research）。記事そのものは content/research の MDX */
+  research: {
+    navLabel: string;
+    meta: { title: string; description: string };
+    heading: string;
+    lead: string;
+    /** 棚の名前と、何が置いてあるか。tab は、ページの上に並べるときの短い名前（なければ name） */
+    sections: Record<'logs' | 'primitives' | 'notes', { name: string; tab?: string; lead: string }>;
+    agents: { name: string; lead: string; rows: { name: string; text: string; code: string; href?: string }[] };
+    overview: string;
+    sectionsLabel: string;
+    demo: string;
+    /** もう一方の言語で書かれた記事の印 */
+    language: Record<Lang, string>;
+    toc: string;
+    theme: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    copyPage: string;
+    viewMarkdown: string;
+    install: string;
+    files: string;
+    registryJson: string;
+    version: string;
+    kind: string;
+    kinds: Record<'item' | 'facility' | 'rule', string>;
+    source: string;
+    checked: string;
+    licenseText: string;
+    lines: (n: number) => string;
+    /** 図が出ないときの文。noScript は JavaScript を切っている人に出す */
+    demoText: { failed: string; noScript: string };
+    empty: string;
+    back: string;
+  };
 };
 
 const ja: Content = {
@@ -391,6 +427,55 @@ const ja: Content = {
     more: 'ほかのゲームを見る',
     home: 'トップへ',
   },
+  research: {
+    navLabel: 'Research',
+    meta: {
+      title: '研究と部品 | 株式会社雪風',
+      description: 'コンポーザブルゲーム、ゲーム経済、AIエージェントの実験ログと、そのまま使える部品・規格の公開置き場。株式会社雪風の研究。',
+    },
+    heading: 'Research & Primitives',
+    lead: 'コンポーザブルゲーム、ゲーム経済、AIエージェントの研究を公開しています。記事の図は動かせます。部品は、そのまま自分のゲームに入れられます。どのページもMarkdownで取り出せるので、AIにもそのまま渡せます。',
+    sections: {
+      logs: { name: '実験ログ', lead: '問いを立て、動く模型で確かめた記録です。うまくいかなかったことも書きます。' },
+      primitives: { name: '部品と規格', lead: '別々のゲームをつなぐための、アイテム・施設・経済ルールの部品です。コマンド1つで入ります。' },
+      notes: { name: '事例メモ', lead: 'ほかの人の仕事から、真似ることと、まだ誰も埋めていない空白を書き留めます。' },
+    },
+    agents: {
+      name: 'AIから使う',
+      lead: 'Claude CodeやCursorなどのAIが、ここにあるものを直接読み込むための入口です。どれも登録や鍵は要りません。',
+      rows: [
+        { name: '部品を入れる', text: 'どのプロジェクトにも入ります。components.jsonは要りません。', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
+        { name: 'MCPでつなぐ', text: '部品の一覧と中身を、AIが会話の途中で引けます。', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
+        { name: 'スキルを入れる', text: 'この置き場の規格でゲームを作る手順を、AIに覚えさせます。', code: `npx skills add ${site.url}` },
+        { name: '目次を読ませる', text: '全記事と全部品の場所と要約です。全文はllms-full.txtにあります。', code: `${site.url}/llms.txt`, href: '/llms.txt' },
+        { name: 'ページをMarkdownで読む', text: '/researchのどのページも、URLの最後に.mdを付けるとMarkdownになります。', code: `${site.url}/research.md`, href: '/research.md' },
+      ],
+    },
+    overview: '概要',
+    sectionsLabel: '研究の棚',
+    demo: '動く図',
+    language: { ja: '日本語', en: '英語' },
+    toc: '目次',
+    theme: '明るさを切り替える',
+    copy: 'コピー',
+    copied: 'コピーしました',
+    copyFailed: 'コピーできませんでした',
+    copyPage: 'Markdownでコピー',
+    viewMarkdown: '.mdで開く',
+    install: '入れる',
+    files: 'ファイル',
+    registryJson: 'レジストリのJSON',
+    version: '版',
+    kind: '種類',
+    kinds: { item: 'アイテム', facility: '施設', rule: '経済ルール' },
+    source: '出典',
+    checked: '確認日',
+    licenseText: '文章はCC BY 4.0、コードとスキーマはMIT。',
+    lines: (n) => `${n}行`,
+    demoText: { failed: '図を読み込めませんでした。ページを読み込み直してください。', noScript: 'この図を動かすには、JavaScriptを有効にしてください。' },
+    empty: 'まだ記事がありません。',
+    back: '一覧へ戻る',
+  },
 };
 
 const en: Content = {
@@ -609,6 +694,55 @@ const en: Content = {
     noImage: 'Image coming soon',
     more: 'See our other games',
     home: 'Home',
+  },
+  research: {
+    navLabel: 'Research',
+    meta: {
+      title: 'Research & Primitives | Yukikaze Inc.',
+      description: 'Experiment logs and ready-to-use primitives for composable games, game economies and AI agents, from Yukikaze Inc.',
+    },
+    heading: 'Research & Primitives',
+    lead: 'Our open research on composable games, game economies and AI agents. The figures run in your browser, the primitives install into your own game, and every page is available as Markdown for your agent.',
+    sections: {
+      logs: { name: 'Experiment logs', tab: 'Logs', lead: 'A question, a working model and what it showed, including what did not work.' },
+      primitives: { name: 'Primitives', lead: 'Items, facilities and economic rules for connecting separate games. Each installs with one command.' },
+      notes: { name: 'Case notes', tab: 'Notes', lead: 'What we would borrow from other people’s work, and the gaps nobody has filled yet.' },
+    },
+    agents: {
+      name: 'For agents',
+      lead: 'How Claude Code, Cursor and other agents can load everything here directly. No sign-up, no keys.',
+      rows: [
+        { name: 'Install a primitive', text: 'Works in any project. No components.json needed.', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
+        { name: 'Connect over MCP', text: 'Lets an agent look up primitives in the middle of a conversation.', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
+        { name: 'Add the skill', text: 'Teaches an agent to build games with the specs published here.', code: `npx skills add ${site.url}` },
+        { name: 'Read the index', text: 'Every article and primitive with a summary. The full text is in llms-full.txt.', code: `${site.url}/llms.txt`, href: '/llms.txt' },
+        { name: 'Read a page as Markdown', text: 'Add .md to the URL of any page under /research.', code: `${site.url}/en/research.md`, href: '/en/research.md' },
+      ],
+    },
+    overview: 'Overview',
+    sectionsLabel: 'Research sections',
+    demo: 'Interactive',
+    language: { ja: 'Japanese', en: 'English' },
+    toc: 'On this page',
+    theme: 'Switch between light and dark',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Could not copy',
+    copyPage: 'Copy as Markdown',
+    viewMarkdown: 'Open .md',
+    install: 'Install',
+    files: 'Files',
+    registryJson: 'Registry JSON',
+    version: 'Version',
+    kind: 'Kind',
+    kinds: { item: 'Item', facility: 'Facility', rule: 'Economic rule' },
+    source: 'Source',
+    checked: 'Checked',
+    licenseText: 'Text is CC BY 4.0. Code and schemas are MIT.',
+    lines: (n) => `${n} lines`,
+    demoText: { failed: 'The figure did not load. Please reload the page.', noScript: 'Turn on JavaScript to use this figure.' },
+    empty: 'Nothing here yet.',
+    back: 'Back to the list',
   },
 };
 

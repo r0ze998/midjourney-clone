@@ -1,13 +1,16 @@
 import type { MetadataRoute } from 'next';
 import { site } from '../content/site';
+import { SECTIONS, absolute, allEntries, researchPath } from '../lib/research/content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const languages = { ja: `${site.url}/`, en: `${site.url}/en` };
-  const gamesLanguages = { ja: `${site.url}/games`, en: `${site.url}/en/games` };
+  // 日本語と英語の両方があるページ
+  const pairs = [
+    { ja: `${site.url}/`, en: `${site.url}/en` },
+    { ja: `${site.url}/games`, en: `${site.url}/en/games` },
+    ...[[], ...SECTIONS.map((s) => [s])].map((rest) => ({ ja: absolute(researchPath('ja', ...rest)), en: absolute(researchPath('en', ...rest)) })),
+  ];
   return [
-    { url: `${site.url}/`, alternates: { languages } },
-    { url: `${site.url}/en`, alternates: { languages } },
-    { url: `${site.url}/games`, alternates: { languages: gamesLanguages } },
-    { url: `${site.url}/en/games`, alternates: { languages: gamesLanguages } },
+    ...pairs.flatMap((languages) => [languages.ja, languages.en].map((url) => ({ url, alternates: { languages } }))),
+    ...allEntries().map((e) => ({ url: absolute(e.path), lastModified: e.date })),
   ];
 }

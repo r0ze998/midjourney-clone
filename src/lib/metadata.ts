@@ -11,37 +11,53 @@ export const viewport: Viewport = {
   themeColor: '#050706',
 };
 
+/** 研究の置き場は、端末の設定に合わせて明るい・暗いが変わる（色は app/research.css） */
+export const researchViewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf8f3' },
+    { media: '(prefers-color-scheme: dark)', color: '#050706' },
+  ],
+};
+
 export function buildMetadata(lang: Lang, page: Page = 'home'): Metadata {
   const meta = page === 'home' ? content[lang].meta : { ...content[lang].meta, ...content[lang].games.meta };
-  const paths = PATHS[page];
+  return pageMetadata(lang, { ...meta, path: PATHS[page][lang], languages: PATHS[page] });
+}
+
+/** どのページにも共通のメタ情報。languages は同じ内容の別の言語版があるとき、markdown は .md 版があるときに渡す */
+export function pageMetadata(lang: Lang, { title, description, ogAlt = content[lang].meta.ogAlt, path, languages, markdown, article }: {
+  title: string; description: string; ogAlt?: string; path: string;
+  languages?: Record<Lang, string>; markdown?: string; article?: { publishedTime: string; tags: string[] };
+}): Metadata {
   const ogImage = {
     url: `/og/${lang}.jpg`,
     width: 1200,
     height: 630,
-    alt: meta.ogAlt,
+    alt: ogAlt,
   };
   return {
     metadataBase: new URL(site.url),
-    title: meta.title,
-    description: meta.description,
+    title,
+    description,
     alternates: {
-      canonical: paths[lang],
-      languages: { ja: paths.ja, en: paths.en, 'x-default': paths.ja },
+      canonical: path,
+      ...(languages && { languages: { ja: languages.ja, en: languages.en, 'x-default': languages.ja } }),
+      ...(markdown && { types: { 'text/markdown': markdown } }),
     },
     openGraph: {
-      url: paths[lang],
-      title: meta.title,
-      description: meta.description,
+      url: path,
+      title,
+      description,
       siteName: lang === 'ja' ? '株式会社雪風' : 'Yukikaze Inc.',
       locale: lang === 'ja' ? 'ja_JP' : 'en_US',
-      alternateLocale: lang === 'ja' ? 'en_US' : 'ja_JP',
-      type: 'website',
+      ...(languages && { alternateLocale: lang === 'ja' ? 'en_US' : 'ja_JP' }),
+      ...(article ? { type: 'article' as const, ...article } : { type: 'website' as const }),
       images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
-      title: meta.title,
-      description: meta.description,
+      title,
+      description,
       images: [ogImage],
     },
   };

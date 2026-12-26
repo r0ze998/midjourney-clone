@@ -1,0 +1,102 @@
+---
+title: composable-item-schema：別のゲームに持ち込めるアイテムの最小規格
+date: 2026-12-26
+lang: ja
+tags: [アイテム, 規格, JSON Schema, TypeScript]
+summary: 別々に作られたゲームの間でアイテムを運ぶための、いちばん小さな約束です。JSON Schema、TypeScriptの型、検査と持ち込みの関数が入っています。
+kind: item
+version: 0.1.0
+demo: carry-item
+en:
+  title: "composable-item-schema: a minimal item format that travels between games"
+  summary: The smallest agreement that lets separately built games exchange items. Includes a JSON Schema, TypeScript types, and functions to check and import items.
+---
+
+## 何を解くか
+
+別のゲームの剣を自分のゲームに持ち込もうとすると、3つのことで困ります。
+
+- **数値の意味が違う。** 攻撃力500が最強の世界もあれば、初期装備の世界もある。
+- **使い道がない。** 釣りのゲームに剣が来ても、振る相手がいない。
+- **元の情報が消える。** 持ち帰ったとき、剣に刻んだ名前がなくなっている。
+
+この規格は、全部のゲームで同じアイテムを使おうとはしません。運ぶ側が書くのは「元の世界でどのくらい強いか」と「何ができるか」だけで、どんな効果にするかは受け取る側が決めます。
+
+## アイテムの形
+
+```json
+{
+  "spec": "yukikaze.item/0.1",
+  "id": "harvest:apple-0042",
+  "type": "harvest:apple",
+  "name": "蜜りんご",
+  "amount": 3,
+  "traits": ["food", "fuel"],
+  "grade": 0.6,
+  "ext": { "harvest": { "sweetness": 14 } }
+}
+```
+
+| 項目 | 意味 |
+|---|---|
+| `spec` | 規格の名前と版。`yukikaze.item/0.1`に固定 |
+| `id` | この1山を指す名前。前半は作ったゲーム |
+| `type` | そのゲームでの種類 |
+| `name` | 画面に出す名前。80文字まで |
+| `amount` | 個数。1以上の整数 |
+| `traits` | 何ができるか。下の12語から、大事な順に |
+| `grade` | 元のゲームの中での強さ。0がいちばん弱く、1がいちばん強い |
+| `image` | 絵のURL（なくてもよい） |
+| `ext` | ゲームごとの自由なデータ（なくてもよい） |
+
+`traits`に使える語は、`weapon` `armor` `tool` `food` `material` `fuel` `key` `currency` `creature` `vehicle` `container` `record`です。
+
+## 持ち込んでみる
+
+<Demo name="carry-item">
+  農園のゲームの4つのアイテムを、架空の3つのゲームへ持ち込む。同じ蜜りんごが、RPGでは回復する食べ物、レースでは燃料、町の経営では商品になる。使い道のないアイテムは、記念品として残る。
+</Demo>
+
+## 使い方
+
+受け取る側が書くのは、役割ごとの「自分のゲームでの使い道」だけです。
+
+```ts
+import { importItem, onScale, type ImportRule } from './lib/composable-item-schema/item';
+
+const rules: ImportRule<{ heal?: number; attack?: number }>[] = [
+  { trait: 'food', make: (item) => ({ heal: onScale(item.grade, 10, 60) }) },
+  { trait: 'weapon', make: (item) => ({ attack: onScale(item.grade, 5, 40) }) },
+];
+
+const got = importItem(itemFromAnotherGame, rules);
+if (got.use) equip(got.use);
+else keepAsSouvenir(got.item); // 使い道がなくても、捨てない
+```
+
+`importItem`は形の正しくないアイテムを断ります。理由を自分で扱いたいときは、先に`checkItem`を呼んでください。TypeScriptを使わないゲームは、同じ検査をJSON Schemaでできます。
+
+## 決めごと
+
+1. **強さは元の数値で渡さない。** `grade`は0から1の位置だけを表す。受け取る側が`onScale`で自分の世界の幅に直す。
+2. **役割は決まった言葉から選ぶ。** 12語しかないので、受け取る側は全部に対応を書き切れる。
+3. **知らないデータは、そのまま運ぶ。** `ext`に自分の読めない項目があっても、消したり書き換えたりしない。だから元のゲームに持ち帰れる。
+4. **使い道がなくても、持ち主から取り上げない。** 飾る、しまう、返す、のどれかができるようにする。
+5. **知らない項目は`ext`の外に置けない。** 書き間違いや独自の拡張が、静かに広がるのを防ぐ。
+
+## まだ決めていないこと
+
+0.1は、形をそろえるだけの版です。次のことは決めていません。必要なゲームは、別に用意してください。
+
+- **本物かどうか。** このJSONはだれでも書けます。署名や台帳は含みません。
+- **持ち主と複製。** 2つのゲームに同時に持ち込まれても、この規格だけでは気づけません。
+- **`grade`の付け方。** 強さは作った側の自己申告です。全部を1にするゲームを止める仕組みはありません。
+- **ゲームの名前の割り当て。** `harvest`をだれが名乗ってよいかは、決めていません。
+
+## ファイル
+
+```ts file="lib/composable-item-schema/item.ts" src="primitives/composable-item-schema/item.ts"
+```
+
+```json file="lib/composable-item-schema/item-0.1.schema.json" src="primitives/composable-item-schema/item-0.1.schema.json"
+```

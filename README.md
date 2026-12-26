@@ -8,6 +8,7 @@ https://www.yukikaze.games — [Next.js](https://nextjs.org) (App Router) + [Tai
 npm install
 npm run dev      # http://localhost:3000
 npm run lint
+npm test
 npm run build
 ```
 
@@ -19,12 +20,83 @@ npm run build
 - 根拠を確認できた事実だけを載せ、出典はコメントに残します。受賞・調達・ユーザー数・公開日は、根拠がない限り載せません。
 - 事実の分類と、刷新時の判断は `docs/redesign-2026-10.md` にまとめています。
 
+## 研究の置き場（/research）
+
+実験ログ・部品と規格・事例メモの公開置き場です。`src/content/research/` に MDX を 1 つ置くと、一覧・記事のページ・`.md`・`/llms.txt`・`/llms-full.txt`・サイトマップに自動で載ります。部品なら `/r/<名前>.json` と MCP にも載ります。
+
+### 実験ログを 1 本足す
+
+1. `src/content/research/logs/` に `<英小文字・数字・ハイフン>.mdx` を置く（ファイル名が URL になる）。
+2. 先頭の `---` の間に `title` `date` `lang` `tags` `summary`（図があれば `demo`）を書き、その下に本文を書く。
+3. `npm run dev` で `/research/logs` を開いて確かめ、コミットして公開する。
+
+```mdx
+---
+title: "CONTRACT BLOCK 経済実験 #02：題名"
+date: 2027-01-15
+lang: ja
+tags: [ゲーム経済, シミュレーション]
+summary: 一覧・検索結果・llms.txt に出る要約。
+demo: insurance-casino
+---
+
+本文。図は好きな場所に置けます。
+
+<Demo name="insurance-casino">図を動かせない人と AI のための説明。</Demo>
+```
+
+書き間違いがあると、ファイル名と直し方を出してビルドが止まります。
+
+- **題名など**：` #` や `: ` を含む文は `"…"` で囲む（囲まないと、YAML ではそこから後ろが消えたり、読めなくなったりする）。
+- **言語**：`lang: ja` は `/research/…`、`lang: en` は `/en/research/…` に出る。どちらの一覧にも全部の記事が並ぶ。日本語の記事に `en: { title: "…", summary: "…" }` を足すと、英語の一覧にはそれが出る。
+- **図**：`src/research/demos/<名前>.tsx` に React の部品を置き（`'use client'` と `export default`）、本文に `<Demo name="<名前>">` と書く。frontmatter の `demo` だけを書いて本文に置かなければ、記事の先頭に出る。つまみやボタンは `src/components/research/controls.tsx` にある。
+- **`.mdx` と `.md`**：図を置くなら `.mdx`。`.mdx` の本文では `<` と `{` が特別な字になるので、そのまま書きたいときは `` ` `` で囲むか、`.md` で置く。
+
+### 部品と規格を足す
+
+`primitives/` に置き、`kind`（`item` / `facility` / `rule`）と `version`（`0.1.0` の形）を足します。配るコードは、本文のコード枠に `file="入れる先"` と書きます。
+
+````mdx
+```ts file="lib/flat-tax/tax.ts"
+export const tax = (amount: number) => Math.ceil(amount * 0.1);
+```
+````
+
+`src="primitives/flat-tax/tax.ts"` も書くと、`src/research/` の実物のファイルが入ります（中身を書き写さなくてよく、型検査とテストを通せる）。
+
+### 事例メモを足す
+
+`notes/` に置き、`source`（一次資料の URL）と `checked`（確かめた日）を足します。本文には「## 概要」「## 雪風視点で真似る点」「## 残っている空白」の 3 つが要ります。一覧のカードには、それぞれの最初の段落が出ます。
+
+### AI エージェント用の口
+
+| URL | 中身 |
+|---|---|
+| `/llms.txt`・`/llms-full.txt` | 目次と、全文 |
+| `/research/….md` | そのページの Markdown。`Accept: text/markdown` で同じ URL を呼んでも返る |
+| `/r/registry.json`・`/r/<名前>.json` | shadcn 形式の部品。`npx shadcn@latest add <URL>` で入る |
+| `/skills/yukikaze-composable-games/SKILL.md` | 開発 AI 用のスキル。`npx skills add https://www.yukikaze.games` で入る |
+| `/api/mcp` | MCP（`list_primitives`・`get_primitive`） |
+
+動いているサーバーに向けて、全部の口と図の操作を確かめるには：
+
+```bash
+npm run build && npm run start -- -p 3211
+CHROME_PATH=/path/to/chrome node scripts/research-qa.mjs http://localhost:3211
+```
+
+### 利用条件
+
+部品とコード（`src/research/`、`public/skills/`、記事の中のコード）は MIT、記事の文章は CC BY 4.0 です（`src/research/LICENSE`）。サイトのほかの部分は対象外です。
+
 ## 構成
 
 ```
 src/
 ├── app/
 │   ├── (ja)/ , (en)/en/   # 言語ごとのルートレイアウトとページ（1 時間ごとに作り直す）
+│   ├── llms.txt, llms-full.txt, md/, r/, api/mcp/  # 研究の置き場の、AI 用の口
+│   ├── research.css, researchTheme.ts              # 研究の置き場だけの見た目と、明暗の切り替え
 │   ├── global-not-found.tsx, robots.ts, sitemap.ts
 │   ├── fonts.ts           # Zen Old Mincho / Geist Mono（本文は端末の書体）
 │   └── globals.css        # 色・書体のトークン
@@ -40,9 +112,15 @@ src/
 │   ├── WorldGlobe.tsx     # 社名の項の球体（6 集落と物流）
 │   ├── ScreenFrame.tsx    # Wylls の画面を収める窓
 │   ├── CartVideo.tsx, ExternalLink.tsx
-├── content/site.ts        # 掲載情報（ja / en）と模型の中の英語表示
+│   └── research/          # 研究の置き場のページと、図の操作の部品
+├── lib/research/          # 記事の読み取り口（content.ts）と、各出口の組み立て
+├── research/              # 模型（sims）・部品の実物（primitives）・図（demos）
+├── content/
+│   ├── site.ts            # 掲載情報（ja / en）と模型の中の英語表示
+│   └── research/          # 記事（logs / primitives / notes）
 film/                      # X 投稿用の映像の台本と音（teardown の sfx）
 public/
+├── skills/                # AI に読ませるスキル
 ├── media/                 # 模型から書き出した映像、模型の止めた絵
 └── og/                    # OG画像
 ```

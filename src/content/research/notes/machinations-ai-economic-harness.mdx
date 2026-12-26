@@ -1,0 +1,47 @@
+---
+title: Machinations (AI Economic Harness)
+date: 2026-12-26
+lang: ja
+tags: [ゲーム経済, シミュレーション, MCP, AIエージェント]
+summary: ゲーム経済を図で描くと、その図がそのまま動く模型になる設計ツール。いまはAIが模型を作り、走らせ、数字で答えるための土台を名乗っています。
+source: https://machinations.io/
+checked: 2026-12-26
+en:
+  title: Machinations (AI Economic Harness)
+  summary: A design tool where a diagram of a game economy is also a running model. It now presents itself as the AI Economic Harness, a base on which AI builds models, runs them and answers with numbers.
+  borrow: Keep the picture and the model as one thing. If the figure people look at is also what gets simulated, the explanation cannot drift away from the behaviour.
+  gap: It assumes one team designs the whole economy. In a town where different people build facilities and connect them later, you do not know in advance whom to put in the model.
+---
+
+## 概要
+
+資源のたまる場所や流れる線を図に描くと、その図がそのまま動き、何回も走らせて結果の散らばりまで見られる、ゲーム経済の設計ツールです。いまは「The AI Economic Harness」を掲げ、AIが模型を作り、走らせ、数字で答えるための土台になろうとしています。
+
+公式の説明では、AIに「中が見え、原因をたどれる、正確な砂場」を渡し、動いている経済を壊さずに変えられるようにするもの、とされています。
+
+- **図を走らせる。** 図の上で1歩ずつ動かす再生（Play）と、何回も走らせて結果の幅を描く予測（Forecast）がある。
+- **つまみと結果を分ける。** 変える値（Lever）と見る値（Outcome）に印を付け、値の組（Scenario）ごとに予測を並べて比べる。
+- **仮の遊び手に遊ばせる。** 性格と目的を持たせた遊び手（Persona）が、人の代わりに図を遊ぶ。
+- **AIから使う。** 文章・表・プログラムから図を作るAIがあり、外のAIからはMCPでつなぐ。図の一覧・取得・作成・編集・検査・実行・結果の取得が、別々の道具になっている。
+
+## 雪風視点で真似る点
+
+図と模型を、同じものにすること。人が見る図がそのまま計算されるなら、説明と動きがずれません。この置き場の記事でも、図の数字と本文の数字を同じプログラムから出しています。
+
+- **答えを1回の例ではなく、割合で出す。** 「この街では破産した」ではなく「1000の街の何 %で破産したか」と書く。
+- **変える値と見る値を、先に決める。** あとから都合のよい数字を選べなくなる。
+- **AIの道具を、作る・検査する・走らせるに分ける。** 間違った模型を走らせる前に、AIが自分で気づける。
+
+## 残っている空白
+
+1つのチームが、経済の全体を設計することを前提にしています。施設を別々の人が作り、あとからつなぐ街では、模型に入れるべき相手が前もって分かりません。
+
+[経済実験 #01](/research/logs/contract-block-01-insurance-casino)では、模型でいちばん効いた原因が、元のゲームでは見えませんでした。知らない人の作った施設が増える世界で、どの組み合わせを試せば足りるのか。その選び方は、まだ決まった答えがありません。
+
+無料のCommunityプランでは、作った図が公開されます。発表前の経済を試すときは、注意が要ります。
+
+## 参照した資料
+
+- [公式サイト](https://machinations.io/)と[AI向けの目次](https://machinations.io/llms.txt)
+- [Agentic Simulationsの説明](https://machinations.io/docs/what-are-agentic-simulations)
+- [MCPの説明](https://machinations.io/docs/mcp)

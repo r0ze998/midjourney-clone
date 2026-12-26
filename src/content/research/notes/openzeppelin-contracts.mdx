@@ -1,0 +1,49 @@
+---
+title: OpenZeppelin Contracts
+date: 2026-12-26
+lang: ja
+tags: [部品の配り方, 安全, 版の管理, AIエージェント]
+summary: 監査を受けた契約の部品を、書き換えずに使わせるライブラリ。変えてよい場所を部品の側が決め、同じ約束を人にもAIにも伝えています。
+source: https://docs.openzeppelin.com/contracts/5.x
+checked: 2026-12-26
+en:
+  title: OpenZeppelin Contracts
+  summary: A library of audited smart contract parts that people are told to use exactly as installed. The library decides where changes are allowed, and gives people and AI agents the same rules.
+  borrow: Let the primitive decide where it may be changed, and say so in one place. Users then know what they can touch, and updates do not break them.
+  gap: An audit shows that each part is correct. It does not show that an economy built by connecting correct parts will hold.
+---
+
+## 概要
+
+ブロックチェーンの契約（プログラム）を、監査済みの部品から組み立てるためのライブラリです。使う人には、入れたコードをそのまま使い、写したり書き換えたりしないように求めています。中身を変えたいときは、決められた場所を継承して足します。
+
+公式の文書には、こうあります。
+
+> always use the installed code as-is, and neither copy-paste it from online sources, nor modify it yourself
+> （入れたコードは必ずそのまま使い、ネットから写して貼ったり、自分で書き換えたりしないこと）
+
+- **守られている版とそうでない版が、名前で分かる。** npmの`latest`は監査済み、`dev`は完成しているが監査前。`draft-`で始まるファイルには、互換の約束がない。確かめた日の`latest`は5.6.1。
+- **壊れる変更の範囲を決めている。** 版の番号の付け方を公開し、大きな版をまたぐと保存データの並びに互換がないことも書いている。
+- **AIにも同じ順番を教える。** 2026年3月に出したAI向けのスキルは、「まずライブラリを探す、あれば入れて使う、足りなければ決められた場所だけ足す、自作は最後」という順に進ませる。MCPもある。
+
+## 雪風視点で真似る点
+
+変えてよい場所を、部品の側が先に決めて、1か所に書いておくこと。使う人はどこを触ってよいか迷わず、更新しても壊れません。
+
+- **施設の部品では、書く場所を`plan`だけにした。** [composable-facility-interface](/research/primitives/composable-facility-interface)は、残りの決まりを`openFacility`が守る。
+- **まだ固まっていないことを、名前で示す。** この置き場の規格は、固まるまで0.xと書く。
+- **AIには、部品の一覧だけでなく順番を渡す。** 探す、使う、足す、最後に作る。[AI向けのスキル](/skills/yukikaze-composable-games/SKILL.md)も、最初に今の規格を読ませるところから始めた。
+
+## 残っている空白
+
+監査が確かめるのは、部品の1つ1つが正しいことです。正しい部品をつないだ経済が壊れないことは、別の問題として残ります。[経済実験 #01](/research/logs/contract-block-01-insurance-casino)の保険屋と賭場は、どちらも決められたとおりに動いて、一緒に倒れました。
+
+配り方にも、答えの出ていないことがあります。OpenZeppelinは書き換えを禁じ、この置き場は手元に写して自由に書き換えてもらう形を選びました。写した部品には、あとで見つかった間違いの直しが届きません。ゲームの部品にはどちらが合うのか、使われ方を見て決めます。
+
+## 参照した資料
+
+- [Contracts 5.xの説明](https://docs.openzeppelin.com/contracts/5.x)
+- [契約の拡張のしかた](https://docs.openzeppelin.com/contracts/5.x/extending-contracts)
+- [互換の約束](https://docs.openzeppelin.com/contracts/5.x/backwards-compatibility)
+- [OpenZeppelin Skillsの発表](https://openzeppelin.com/news/introducing-openzeppelin-skills)
+- [Contracts MCPの発表](https://openzeppelin.com/news/introducing-contracts-mcp)
