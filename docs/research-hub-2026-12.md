@@ -58,6 +58,7 @@
 - 本物の道具：空のフォルダで `npx shadcn add` と `npx skills add`、MCP Inspector で 2 つの道具。入れたコードは `noUncheckedIndexedAccess` など厳しい設定でも型検査を通る。
 - 仮の記事 4 本（日本語のログ、英語のログ、部品、メモ）を写しのリポジトリに置いてビルドし、全部の出口に載ることを見た。
 - MCP に同梱されるファイルだけを取り出した形（`output: standalone`）でも動く。
+- 手元の `vercel build --prod`（CLI 69.10.0）で Vercel 用の出力を作り、中身を見た：`.md` と `Accept: text/markdown` の振り分け、型と CORS、ないページの 404。動く関数は `/api/mcp` だけで、同梱された分だけで動かして MCP Inspector から 2 つの道具を呼べた。
 - 既存の `/`・`/en`・`/games`・`/en/games`：ヘッダー以外の HTML（本文・head・構造化データ・フッター）は前と同じ。
 - axe（WCAG 2.2 AA と推奨項目）を 14 ページ × 明暗に掛けて、違反 0。
 - JavaScript を切っても、本文・表・コード・図の説明は読める。図は出ず、「JavaScript を有効にしてください」と出る。
@@ -71,4 +72,15 @@
 - JavaScript を切ると、図の場所が空の枠になっていた。何が要るかを書き、押しても動かないボタンは隠した。
 - 確認スクリプトが、`npm test` と同時に動かしたときに 2 回だけ落ちた。滑らかなスクロールの途中で押していたためとみられる（図の操作だけを 321 回繰り返しても再現せず、断定はできない）。スクロールを止め、図の準備と値が出るのを待つ形に直した。
 
-まだ確かめていないこと：Vercel の上での動き（`.md` の振り分け、MCP の関数）、実機のスマホ、Safari と Firefox。
+まだ確かめていないこと：実機のスマホ、Safari と Firefox。本番の上での動きは、公開のあとに見る。
+
+## 公開
+
+- 2026-12-26：`a84a1fc` を main に push したが、Vercel が「Deployment rate limited — retry in 24 hours」で断り、本番は前の版のまま残った。無料プランの枠は 1 日 100 回で、公式の表では範囲が owner（アカウント全体）。このサイトの直近 1 日は 2 回だったので、ほかのプロジェクトが使った分とみられる（[Limits](https://vercel.com/docs/limits)）。
+- 断られた分を Vercel が自動でやり直すとは、公式の文書に書いていない。2026-12-27 に、この記録を足したコミットでやり直した。
+
+これからの公開で気をつけること：
+
+- push は main を先に、作業ブランチをあとにする。枠が少ししか残っていなくても、本番が先に取れる。
+- 枠を減らすには、`vercel.json` の `git.deploymentEnabled` に `"claude/*": false` と書く。作業ブランチではデプロイが作られなくなり、プレビューもなくなる（[Git Configuration](https://vercel.com/docs/project-configuration/git-configuration)）。「Ignored Build Step」で止めた分は、枠に数えられる（[Project Settings](https://vercel.com/docs/project-configuration/project-settings)）。
+- 自動ブラウザ（headless の Chromium）で本番を開くと、Vercel の確認画面（Security Checkpoint）が出ることがある（26 日は 10 回のうち 5 回）。curl・Node・AI の取得ツールでは出なかった。
