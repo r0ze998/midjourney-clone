@@ -69,18 +69,20 @@
 - 図が見えてから準備が済むまで（手元で 0.2 秒、遅い端末の相当で 0.7 秒。回線が遅ければもっと長い）に触ると、つまみだけが動いて結果は変わらず、食い違ったまま残った。準備が済むまで触れないようにした（`Demo.tsx` の `inert`）。これから足す図にも効く。
 - 選択肢やチェックを 16px ほど引きずって押すと、文字の選択とみなされて効かなかった。押す場所の文字を選択できなくした。
 - 「動きを減らす」設定では、明暗の切り替えがコードの多いページで 0.2 秒ほど遅れていた。変化そのものをなくし、1 コマで切り替わるようにした。
+- つまみをキーボードで選ぶと、枠が上の文字に重なっていた（公開のあとに見つけた）。丸いつまみだけを囲むようにした。コントラストを上げる設定では、四角い枠を内側に寄せて出す。
 - JavaScript を切ると、図の場所が空の枠になっていた。何が要るかを書き、押しても動かないボタンは隠した。
 - 確認スクリプトが、`npm test` と同時に動かしたときに 2 回だけ落ちた。滑らかなスクロールの途中で押していたためとみられる（図の操作だけを 321 回繰り返しても再現せず、断定はできない）。スクロールを止め、図の準備と値が出るのを待つ形に直した。
 
-まだ確かめていないこと：実機のスマホ、Safari と Firefox。本番の上での動きは、公開のあとに見る。
+まだ確かめていないこと：実機のスマホ、Safari と Firefox。
 
 ## 公開
 
 - 2026-12-26：`a84a1fc` を main に push したが、Vercel が「Deployment rate limited — retry in 24 hours」で断り、本番は前の版のまま残った。無料プランの枠は 1 日 100 回で、公式の表では範囲が owner（アカウント全体）。このサイトの直近 1 日は 2 回だったので、ほかのプロジェクトが使った分とみられる（[Limits](https://vercel.com/docs/limits)）。
 - 断られた分を Vercel が自動でやり直すとは、公式の文書に書いていない。2026-12-27 に、この記録を足したコミットでやり直した。
+- 2026-12-27 13:04（日本時間）：`c71f07e` で公開された。本番で確かめたこと：AI 用の口の 31 項目（全ページの `.md` と `Accept: text/markdown`、MCP の 2 つの版など）、公開の URL からの `npx shadcn add`・`npx skills add`・MCP Inspector、研究の 6 ページと前からある 3 ページの画面、図の操作。
 
 これからの公開で気をつけること：
 
 - push は main を先に、作業ブランチをあとにする。枠が少ししか残っていなくても、本番が先に取れる。
 - 枠を減らすには、`vercel.json` の `git.deploymentEnabled` に `"claude/*": false` と書く。作業ブランチではデプロイが作られなくなり、プレビューもなくなる（[Git Configuration](https://vercel.com/docs/project-configuration/git-configuration)）。「Ignored Build Step」で止めた分は、枠に数えられる（[Project Settings](https://vercel.com/docs/project-configuration/project-settings)）。
-- 自動ブラウザ（headless の Chromium）で本番を開くと、Vercel の確認画面（Security Checkpoint）が出ることがある（26 日は 10 回のうち 5 回）。curl・Node・AI の取得ツールでは出なかった。
+- 自動ブラウザ（headless の Chromium）で本番を開くと、Vercel の確認画面（Security Checkpoint）が出ることがある（26 日は 10 回のうち 5 回、27 日は 11 回のうち 0 回）。curl・Node・AI の取得ツールでは出なかった。

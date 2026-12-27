@@ -474,6 +474,20 @@ html[data-theme="light"] .site-logo {
     color: var(--color-ink-2);
     font-size: 0.8125rem;
   }
+  /*
+   * つまみは、押せる範囲の高さが 44px ある。全体を枠で囲むと上の文字に重なるので、丸いつまみだけを囲む。
+   * 元の枠は透明にして、内側に寄せて残す。コントラストを上げる設定では影が消え、代わりにこの枠が見える。
+   */
+  .demo .slider:focus-visible {
+    outline-color: transparent;
+    outline-offset: -4px;
+  }
+  .demo .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--color-card), 0 0 0 5px var(--color-ai);
+  }
+  .demo .slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--color-card), 0 0 0 5px var(--color-ai);
+  }
 
   .choice {
     display: flex;
