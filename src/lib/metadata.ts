@@ -11,14 +11,6 @@ export const viewport: Viewport = {
   themeColor: '#050706',
 };
 
-/** 研究の置き場は、端末の設定に合わせて明るい・暗いが変わる（色は app/research.css） */
-export const researchViewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf8f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#050706' },
-  ],
-};
-
 export function buildMetadata(lang: Lang, page: Page = 'home'): Metadata {
   const meta = page === 'home' ? content[lang].meta : { ...content[lang].meta, ...content[lang].games.meta };
   return pageMetadata(lang, { ...meta, path: PATHS[page][lang], languages: PATHS[page] });
