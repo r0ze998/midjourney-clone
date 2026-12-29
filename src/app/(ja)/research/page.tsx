@@ -1,7 +1,14 @@
-import { ResearchHome, homeMetadata } from '../../../components/research/ResearchPages';
+import ResearchPlaceholder from '../../../components/ResearchPlaceholder';
+import { pageMetadata } from '../../../lib/metadata';
+import { content } from '../../../content/site';
 
-export const metadata = homeMetadata('ja');
+export const metadata = pageMetadata('ja', {
+  title: content.ja.research.meta.title,
+  description: content.ja.research.meta.description,
+  path: '/research',
+  languages: { ja: '/research', en: '/en/research' },
+});
 
 export default function Page() {
-  return <ResearchHome lang="ja" />;
+  return <ResearchPlaceholder lang="ja" />;
 }
