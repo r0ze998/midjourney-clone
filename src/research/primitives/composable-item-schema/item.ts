@@ -1,6 +1,6 @@
 /**
  * yukikaze.item/0.1: the smallest item two unrelated games can exchange.
- * https://www.yukikaze.games/research/primitives/composable-item-schema (MIT, Yukikaze Inc.)
+ * https://www.yukikaze.games/research/primitives/composable-item-schema (0.1 Draft, Yukikaze Inc.)
  */
 export const ITEM_SPEC = 'yukikaze.item/0.1';
 

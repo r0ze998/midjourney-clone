@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { content, site, type Lang } from '../../content/site';
 import {
-  NOTE_PARTS, SECTIONS, absolute, entries, firstParagraphs, hasDemo, leadDemo, listed, researchPath, type Entry, type Section,
+  SECTIONS, absolute, entries, hasDemo, leadDemo, listed, researchPath, type Entry, type Section,
 } from '../../lib/research/content';
 import { installCommand, rawUrl, registryUrl } from '../../lib/research/registry';
 import { renderBody, type Heading } from '../../lib/research/render';
@@ -35,36 +35,20 @@ const Title = ({ text }: { text: string }) => text.split(/(?<=：)/).map((part) 
 const Tags = ({ tags }: { tags: string[] }) =>
   tags.length ? <ul className="tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul> : null;
 
-/** 事例メモの 3 項目。英語の一覧では、frontmatter の英訳があるものだけを出す */
-function noteParts(e: Entry, lang: Lang): [string, string][] {
-  const labels = NOTE_PARTS[lang];
-  if (listed(e, lang).lang === e.lang) {
-    const has = firstParagraphs(e.body);
-    return NOTE_PARTS[e.lang].map((part, i) => [lang === e.lang ? labels[i] : part, has[part]]);
-  }
-  return ([[labels[0], e.en?.summary], [labels[1], e.en?.borrow], [labels[2], e.en?.gap]] as [string, string | undefined][])
-    .filter((row): row is [string, string] => Boolean(row[1]));
-}
-
 /** 一覧の 1 件。short は入口のページ用で、題名と要約だけにする */
 function Row({ e, lang, ui, short, level: H }: { e: Entry; lang: Lang; ui: Ui; short?: boolean; level: 'h2' | 'h3' }) {
   const t = listed(e, lang);
-  const note = e.section === 'notes' && !short;
   return (
     <li className="entry">
       <p className="entry-facts">
         <time dateTime={e.date}>{e.date}</time>
-        {e.section === 'primitives' && <span>{ui.kinds[e.kind]} v{e.version}</span>}
-        {note && <span>{new URL(e.source).hostname}</span>}
+        {e.section === 'primitives' && <span>{ui.kinds[e.kind]} · {ui.draft}</span>}
+        {e.section === 'notes' && <span>{new URL(e.source).hostname}</span>}
         {hasDemo(e) && <span className="text-ai-ink">{ui.demo}</span>}
         {e.lang !== lang && <span>{ui.language[e.lang]}</span>}
       </p>
       <H lang={t.lang}><a href={e.path} hrefLang={e.lang}><Title text={t.title} /></a></H>
-      {note ? (
-        <dl className="note-parts" lang={t.lang}>
-          {noteParts(e, lang).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-        </dl>
-      ) : <p className="entry-summary" lang={t.lang}>{t.summary}</p>}
+      <p className="entry-summary" lang={t.lang}>{t.summary}</p>
       {e.section === 'primitives' && !short && <Command code={installCommand(e)} ui={ui} />}
       {!short && <Tags tags={e.tags} />}
     </li>
@@ -116,7 +100,6 @@ export function ResearchHome({ lang }: { lang: Lang }) {
           ))}
         </ul>
       </section>
-      <p className="mt-10 text-[0.8125rem] text-ink-3">{ui.licenseText}</p>
     </ResearchFrame>
   );
 }
@@ -165,6 +148,7 @@ export async function ResearchArticle({ entry: e }: { entry: Entry }) {
     e.section === 'primitives' ? [
       [ui.kind, ui.kinds[e.kind]],
       [ui.version, e.version],
+      [ui.status, ui.draft],
       [ui.files, e.files.map((f) => <a key={f.name} className="text-link" href={new URL(rawUrl(e, f.name)).pathname}>{f.name}</a>)],
       [ui.registryJson, <a key="json" className="text-link" href={new URL(registryUrl(e)).pathname}>/r/{e.slug}.json</a>],
     ] : e.section === 'notes' ? [
@@ -176,7 +160,7 @@ export async function ResearchArticle({ entry: e }: { entry: Entry }) {
       <div className="article-grid">
         <article className="min-w-0">
           <header>
-            <p className="entry-facts"><time dateTime={e.date}>{e.date}</time><span>{ui.sections[e.section].name}</span></p>
+            <p className="entry-facts"><time dateTime={e.date}>{e.date}</time><span>{ui.sections[e.section].name}</span>{e.section === 'primitives' && <span>{ui.draft}</span>}</p>
             <h1 className="article-title"><Title text={e.title} /></h1>
             <p className="page-lead">{e.summary}</p>
             <Tags tags={e.tags} />
@@ -195,15 +179,14 @@ export async function ResearchArticle({ entry: e }: { entry: Entry }) {
             {body}
           </div>
           <footer className="mt-16 border-t border-rule pt-5 text-[0.8125rem] text-ink-2">
-            <p>{ui.licenseText}</p>
-            <p className="mt-2"><a className="text-link" href={researchPath(e.lang, e.section)}>{ui.back}</a></p>
+            <p><a className="text-link" href={researchPath(e.lang, e.section)}>{ui.back}</a></p>
           </footer>
         </article>
         {toc.length > 1 && <nav aria-label={ui.toc} className="toc"><p>{ui.toc}</p><Toc toc={toc} /></nav>}
       </div>
       <JsonLd data={{
         '@context': 'https://schema.org', '@type': 'TechArticle', headline: e.title, description: e.summary, inLanguage: e.lang,
-        datePublished: e.date, url: absolute(e.path), keywords: e.tags, license: 'https://creativecommons.org/licenses/by/4.0/',
+        datePublished: e.date, url: absolute(e.path), keywords: e.tags,
         author: { '@type': 'Organization', name: 'Yukikaze Inc.', alternateName: '株式会社雪風', url: site.url },
       }} />
     </ResearchFrame>

@@ -3,11 +3,11 @@ title: "CONTRACT BLOCK 経済実験 #01：保険×賭博コンボによる破産
 date: 2026-12-26
 lang: ja
 tags: [ゲーム経済, 保険, 賭博, シミュレーション, CONTRACT BLOCK]
-summary: 負けても得をする保険を賭場につなぐと、街はどう壊れるか。1000の街を回し、破産が広がる道筋と、直し方が別の直し方を止めてしまう場面を記録しました。
+summary: 負けても得をする保険を賭場につなぐと、街はどう壊れるか。1000の街を回し、破産が広がる道筋と、直し方が別の直し方を止めてしまう場面を記録しました。賭場8軒・保険つき5軒・客10人などは、この模型の仮定です。
 demo: insurance-casino
 en:
   title: "CONTRACT BLOCK Economy Experiment #01: How an insurance and casino combo spreads bankruptcy"
-  summary: What happens to a town when insurance makes losing a bet profitable? We ran 1,000 towns, traced how bankruptcy spreads, and found one fix that stops another from working.
+  summary: What happens to a town when insurance makes losing a bet profitable? We ran 1,000 towns, traced how bankruptcy spreads, and found one fix that stops another from working. Eight casinos, five of them insured, and ten guests a day are assumptions of this model.
 ---
 
 CONTRACT BLOCKは、街の店が出している契約を読み、つなぎ、15日で総資産1位を目指す、試作中のブラウザゲームです（[公開リポジトリ](https://github.com/r0ze998/8000000/pull/12)）。店はどれも単純です。ところが、つなぐと作り手の考えていない動きをします。
@@ -35,6 +35,13 @@ CONTRACT BLOCKは、街の店が出している契約を読み、つなぎ、15�
 保険屋が倒れたあと、900に広げた上限はどうなるでしょうか。
 
 ## 街で回してみる
+
+ここからの街の人数と店の数は、この模型のために置いた**仮定**です。試作のゲームそのものの店の数や客の人数ではありません。
+
+- 保険屋1軒、賭場8軒（仮定）
+- 賭場8軒のうち、保険つき5軒（仮定）
+- 客は1日に10人（仮定）。3人は得になるときだけ保険をかけて上限まで賭け、1人は保険なしで上限まで賭け、残りの6人は100だけ賭ける（仮定）
+- 15日ぶん回す
 
 保険屋1軒と賭場8軒の街を作り、15日ぶん回しました。8軒のうち5軒は、保険を後ろ盾にして上限を広げています。客は1日に10人で、3人は得になるときだけ保険をかけて上限まで賭け、1人は保険なしで上限まで賭け、残りの6人は100だけ賭けます。
 
@@ -111,7 +118,7 @@ CONTRACT BLOCKは、街の店が出している契約を読み、つなぎ、15�
 3. **ほかの店に寄りかかるときは、看板や「倒れた」という合図ではなく、相手がいま払える額で数える。**
 4. 直し方は1つずつ試し、組み合わせてからもう一度回す。
 
-2と3は、施設の規格[composable-facility-interface](/research/primitives/composable-facility-interface)に入れました。見積もりは最悪の支払いが金庫を超えると断り、店の説明には、いま約束できる残りの額が必ず載ります。
+2と3は、施設の0.1下書き[composable-facility-interface](/research/primitives/composable-facility-interface)に入れました。見積もりは最悪の支払いが金庫を超えると断り、店の説明には、いま約束できる残りの額が必ず載ります。
 
 ## 前提と限界
 

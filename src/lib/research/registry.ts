@@ -23,7 +23,7 @@ export function registryItem(p: Primitive) {
     name: p.slug,
     type: 'registry:item',
     title,
-    description: summary,
+    description: summary.startsWith('0.1 Draft') ? summary : `0.1 Draft. ${summary}`,
     author: `Yukikaze Inc. <${site.url}>`,
     files: p.files.map((f) => ({ path: f.file, type: 'registry:file', target: `~/${f.file}`, content: f.content })),
     categories: [p.kind],
@@ -31,7 +31,7 @@ export function registryItem(p: Primitive) {
     meta: {
       version: p.version,
       kind: p.kind,
-      license: 'MIT',
+      status: '0.1 Draft',
       updated: p.date,
       url: absolute(p.path),
       markdown: absolute(`${p.path}.md`),

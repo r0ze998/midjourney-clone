@@ -17,7 +17,7 @@ const handler = createMcpHandler((server) => {
     annotations,
   }, async ({ kind }) => text(JSON.stringify(entries('primitives').filter((p) => !kind || p.kind === kind).map((p) => {
     const { name, title, description, meta } = registryItem(p);
-    return { name, title, description, kind: p.kind, version: p.version, url: meta.url, install: installCommand(p) };
+    return { name, title, description, kind: p.kind, version: p.version, status: meta.status, url: meta.url, install: installCommand(p) };
   }), null, 2)));
 
   server.registerTool('get_primitive', {

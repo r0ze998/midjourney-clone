@@ -26,9 +26,8 @@ export function entryMarkdown(e: Entry) {
     `Date: ${e.date}`,
     `Language: ${e.lang}`,
     e.tags.length && `Tags: ${e.tags.join(', ')}`,
-    ...(e.section === 'primitives' ? [`Kind: ${e.kind}`, `Version: ${e.version}`, `Install: \`${installCommand(e)}\``, `Registry JSON: ${registryUrl(e)}`] : []),
+    ...(e.section === 'primitives' ? [`Kind: ${e.kind}`, `Version: ${e.version}`, `Status: 0.1 Draft`, `Install: \`${installCommand(e)}\``, `Registry JSON: ${registryUrl(e)}`] : []),
     ...(e.section === 'notes' ? [`Source: ${e.source} (checked ${e.checked})`] : []),
-    'License: text CC BY 4.0, code MIT (Yukikaze Inc.)',
   ];
   return `# ${e.title}\n\n> ${e.summary}\n\n${facts.filter(Boolean).map((f) => `- ${f}`).join('\n')}\n\n${plain(e).trim()}\n`;
 }
@@ -54,13 +53,13 @@ export function indexMarkdown(lang: Lang, section?: Section) {
 const both = (e: Entry) =>
   `- [${e.title}](${absolute(`${e.path}.md`)}): (${e.lang}, ${e.date}) ${e.summary}${e.lang === 'ja' && e.en ? ` / ${e.en.title}: ${e.en.summary}` : ''}`;
 
-const INTRO = `# Yukikaze Research & Primitives
+const INTRO = `# Yukikaze Research
 
-> Experiment logs, ready-to-install primitives and case notes for composable games, game economies and AI agents. Published by Yukikaze Inc. (株式会社雪風), a game studio in Kyoto, Japan.
+> A place for research and tools that can be used in game development. It holds parts such as items and facilities, and records of things we tried. AI agents can read it too. Published by Yukikaze Inc. (株式会社雪風), a game studio in Kyoto, Japan.
 
 Base URL: ${absolute('/')}
 
-Add .md to any page URL under /research to get it as Markdown. Most articles are in Japanese; the code, schemas and JSON are in English. Primitives are MIT and articles are CC BY 4.0. Specs marked 0.x are drafts and may change.`;
+Add .md to any page URL under /research to get it as Markdown. Most articles are in Japanese; the code, schemas and JSON are in English. The item and facility parts marked 0.1 are drafts and may change.`;
 
 /** /llms.txt。サイト全体の構造と、全記事・全部品の場所と要約 */
 export function llmsTxt() {
@@ -77,9 +76,13 @@ ${primitives.map((p) => `${both(p)} Install: \`${installCommand(p)}\``).join('\n
 
 ${entries('logs').map(both).join('\n')}
 
+## Game design
+
+${entries('design').map(both).join('\n')}
+
 ## Case notes
 
-${entries('notes').map(both).join('\n')}
+${entries('notes').map(both).join('\n') || '(none)'}
 
 ## For agents
 

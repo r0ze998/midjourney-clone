@@ -1,7 +1,7 @@
 /**
  * yukikaze.facility/0.1: use a facility that lives in another game (a nursery, a lender, a casino)
  * and see everything that can happen before you agree to it.
- * https://www.yukikaze.games/research/primitives/composable-facility-interface (MIT, Yukikaze Inc.)
+ * https://www.yukikaze.games/research/primitives/composable-facility-interface (0.1 Draft, Yukikaze Inc.)
  */
 export const FACILITY_SPEC = 'yukikaze.facility/0.1';
 

@@ -22,7 +22,7 @@ npm run build
 
 ## 研究の置き場（/research）
 
-実験ログ・部品と規格・事例メモの公開置き場です。`src/content/research/` に MDX を 1 つ置くと、一覧・記事のページ・`.md`・`/llms.txt`・`/llms-full.txt`・サイトマップに自動で載ります。部品なら `/r/<名前>.json` と MCP にも載ります。
+ゲーム開発で使える研究とツールの置き場です。実験ログ・部品・ゲーム設計・記事まとめの棚があります。`src/content/research/` に MDX を 1 つ置くと、一覧・記事のページ・`.md`・`/llms.txt`・`/llms-full.txt`・サイトマップに自動で載ります。部品なら `/r/<名前>.json` と MCP にも載ります。
 
 ### 実験ログを 1 本足す
 
@@ -52,9 +52,9 @@ demo: insurance-casino
 - **図**：`src/research/demos/<名前>.tsx` に React の部品を置き（`'use client'` と `export default`）、本文に `<Demo name="<名前>">` と書く。frontmatter の `demo` だけを書いて本文に置かなければ、記事の先頭に出る。つまみやボタンは `src/components/research/controls.tsx` にある。
 - **`.mdx` と `.md`**：図を置くなら `.mdx`。`.mdx` の本文では `<` と `{` が特別な字になるので、そのまま書きたいときは `` ` `` で囲むか、`.md` で置く。
 
-### 部品と規格を足す
+### 部品を足す
 
-`primitives/` に置き、`kind`（`item` / `facility` / `rule`）と `version`（`0.1.0` の形）を足します。配るコードは、本文のコード枠に `file="入れる先"` と書きます。
+`primitives/` に置き、`kind`（`item` / `facility` / `rule`）と `version`（`0.1.0` の形）を足します。0.1 の部品は、一覧・記事・レジストリで「0.1 下書き / Draft」と出ます。配るコードは、本文のコード枠に `file="入れる先"` と書きます。
 
 ````mdx
 ```ts file="lib/flat-tax/tax.ts"
@@ -64,9 +64,13 @@ export const tax = (amount: number) => Math.ceil(amount * 0.1);
 
 `src="primitives/flat-tax/tax.ts"` も書くと、`src/research/` の実物のファイルが入ります（中身を書き写さなくてよく、型検査とテストを通せる）。
 
-### 事例メモを足す
+### ゲーム設計の記事を足す
 
-`notes/` に置き、`source`（一次資料の URL）と `checked`（確かめた日）を足します。本文には「## 概要」「## 雪風視点で真似る点」「## 残っている空白」の 3 つが要ります。一覧のカードには、それぞれの最初の段落が出ます。
+`design/` に置きます。実験ログと同じ frontmatter です。日本語と英語の両方を出すときは、言語ごとにファイルを分けます。
+
+### 記事まとめを足す
+
+`notes/` に置き、`source`（一次資料の URL）と `checked`（確かめた日）を足します。
 
 ### AI エージェント用の口
 
@@ -87,7 +91,7 @@ CHROME_PATH=/path/to/chrome node scripts/research-qa.mjs http://localhost:3211
 
 ### 利用条件
 
-部品とコード（`src/research/`、`public/skills/`、記事の中のコード）は MIT、記事の文章は CC BY 4.0 です（`src/research/LICENSE`）。サイトのほかの部分は対象外です。
+ページ上のライセンス表示は、持ち主が確認するまで外しています。リポジトリの `src/research/LICENSE` はそのまま残しています。
 
 ## 構成
 
@@ -117,7 +121,7 @@ src/
 ├── research/              # 模型（sims）・部品の実物（primitives）・図（demos）
 ├── content/
 │   ├── site.ts            # 掲載情報（ja / en）と模型の中の英語表示
-│   └── research/          # 記事（logs / primitives / notes）
+│   └── research/          # 記事（logs / primitives / design / notes）
 film/                      # X 投稿用の映像の台本と音（teardown の sfx）
 public/
 ├── skills/                # AI に読ませるスキル

@@ -13,7 +13,7 @@ for (const dir of ['src/content/research', 'src/research', 'public/skills']) cpS
 process.chdir(copy);
 after(() => { process.chdir(root); rmSync(copy, { recursive: true }); });
 
-const { SECTIONS, NOTE_PARTS, allEntries, entries, firstParagraphs, listed } = await import('../src/lib/research/content.ts');
+const { SECTIONS, allEntries, entries, listed } = await import('../src/lib/research/content.ts');
 const { entryMarkdown, indexMarkdown, llmsFull, llmsTxt } = await import('../src/lib/research/markdown.ts');
 const { registryIndex, registryItem, skillIndex } = await import('../src/lib/research/registry.ts');
 
@@ -23,16 +23,21 @@ const put = (section, name, text) => writeFileSync(file(section, name), text);
 const withFile = (section, name, text, check) => { put(section, name, text); try { check(); } finally { rmSync(file(section, name)); } };
 const head = (more = '') => `---\ntitle: 仮の題名\ndate: 2099-01-15\nlang: ja\ntags: [仮]\nsummary: 仮の要約です。\n${more}---\n\n`;
 
-// 最初に入れた 6 本。記事が増えても、このテストは直さなくてよい
+// いま置いてある記事。あとから足しても、このテストは直さなくてよい
 const FIRST = {
   logs: ['contract-block-01-insurance-casino'],
   primitives: ['composable-facility-interface', 'composable-item-schema'],
-  notes: ['eve-frontier-smart-assemblies', 'machinations-ai-economic-harness', 'openzeppelin-contracts'],
+  design: ['games-as-social-models', 'games-as-social-models-en', 'antithesis-to-visuals-first', 'antithesis-to-visuals-first-en'],
+  notes: [],
 };
 const first = (section) => FIRST[section].map((slug) => entries(section).find((e) => e.slug === slug));
 
-test('最初の 6 本が、それぞれの棚にある', () => {
+test('いまの記事が、それぞれの棚にある', () => {
   for (const s of SECTIONS) assert.ok(first(s).every(Boolean), s);
+  assert.equal(entries('notes').length, 0, '外した事例メモは載らない');
+  for (const slug of ['eve-frontier-smart-assemblies', 'machinations-ai-economic-harness', 'openzeppelin-contracts']) {
+    assert.ok(!allEntries().some((e) => e.slug === slug), slug);
+  }
 });
 
 test('実験ログを 1 つ置くと、目次・全文・一覧・.md に載る', () => {
@@ -60,20 +65,29 @@ test('部品を 1 つ置くと、JSON・レジストリの一覧・全文に、�
   withFile('primitives', 'flat-tax.mdx', `${head('kind: rule\nversion: 0.1.0\n')}税の決まりです。\n\n\`\`\`ts file="lib/flat-tax/tax.ts"\n${code}\`\`\`\n`, () => {
     const p = entries('primitives').find((x) => x.slug === 'flat-tax'), item = registryItem(p);
     assert.deepEqual(item.files, [{ path: 'lib/flat-tax/tax.ts', type: 'registry:file', target: '~/lib/flat-tax/tax.ts', content: code }]);
-    assert.deepEqual([item.name, item.type, item.meta.kind, item.meta.license], ['flat-tax', 'registry:item', 'rule', 'MIT']);
+    assert.deepEqual([item.name, item.type, item.meta.kind, item.meta.status], ['flat-tax', 'registry:item', 'rule', '0.1 Draft']);
+    assert.match(item.description, /0\.1 Draft/);
     assert.ok(registryIndex().items.some((x) => x.name === 'flat-tax'));
     assert.ok(llmsTxt().includes('npx shadcn@latest add https://www.yukikaze.games/r/flat-tax.json'));
     assert.ok(llmsFull().includes(code));
   });
 });
 
-test('事例メモを 1 つ置くと載り、3 つの項目が欠けていれば止まる', () => {
+test('事例メモを 1 つ置くと、出典つきで載る', () => {
   const meta = head('source: https://example.com/\nchecked: 2099-01-15\n');
-  withFile('notes', 'new-note.mdx', `${meta}## 概要\n\n**何か**を[する](/x)。\n\n続き。\n\n## 雪風視点で真似る点\n\n真似る。\n\n## 残っている空白\n\n空白。\n`, () => {
+  withFile('notes', 'new-note.mdx', `${meta}## 概要\n\n**何か**を[する](/x)。\n`, () => {
     const [e] = entries('notes');
-    assert.deepEqual(NOTE_PARTS.ja.map((p) => firstParagraphs(e.body)[p]), ['何かをする。', '真似る。', '空白。'], 'カードには最初の段落だけが出る');
+    assert.equal(e.slug, 'new-note');
+    assert.match(llmsTxt(), /仮の題名/);
   });
-  withFile('notes', 'new-note.mdx', `${meta}## 概要\n\n何か。\n`, () => assert.throws(() => entries('notes'), /notes\/new-note\.mdx: .*雪風視点で真似る点/));
+});
+
+test('ゲーム設計の記事を 1 つ置くと、目次・全文・一覧・.md に載る', () => {
+  withFile('design', 'new-design.mdx', `${head()}本文です。\n`, () => {
+    const e = entries('design').find((x) => x.slug === 'new-design');
+    assert.equal(e.path, '/research/design/new-design');
+    for (const text of [llmsTxt(), llmsFull(), indexMarkdown('ja'), indexMarkdown('en'), indexMarkdown('ja', 'design')]) assert.match(text, /仮の題名/);
+  });
 });
 
 test('書き間違いは、ファイル名と直し方つきで止まる', () => {
@@ -101,13 +115,19 @@ test('部品は、テストしている実物のファイルと 1 文字も違�
 });
 
 test('記事の中のリンクは、すべて実在するページを指す', () => {
-  const pages = new Set([...allEntries().map((e) => e.path), ...SECTIONS.map((s) => `/research/${s}`), '/research', '/skills/yukikaze-composable-games/SKILL.md']);
+  const pages = new Set([...allEntries().map((e) => e.path), ...SECTIONS.flatMap((s) => [`/research/${s}`, `/en/research/${s}`]), '/research', '/en/research', '/skills/yukikaze-composable-games/SKILL.md']);
   for (const e of allEntries()) for (const [, href] of e.body.matchAll(/\]\((\/[^)#\s]*)/g)) assert.ok(pages.has(href), `${e.where}: ${href}`);
 });
 
 test('英語の一覧では、日本語の記事の英訳を使う', () => {
-  for (const e of SECTIONS.flatMap(first)) assert.equal(listed(e, 'en').lang, 'en', `${e.where} に en がありません`);
+  for (const e of SECTIONS.flatMap(first).filter((x) => x.lang === 'ja')) assert.equal(listed(e, 'en').lang, 'en', `${e.where} に en がありません`);
   assert.equal(listed(first('logs')[0], 'ja').title, 'CONTRACT BLOCK 経済実験 #01：保険×賭博コンボによる破産連鎖の検証');
+});
+
+test('ライセンスの表示はページ用の出口に出さない', () => {
+  for (const text of [llmsTxt(), llmsFull(), indexMarkdown('ja'), indexMarkdown('en'), ...allEntries().map(entryMarkdown)]) {
+    assert.doesNotMatch(text, /CC BY 4\.0|License: text CC BY/);
+  }
 });
 
 test('スキルの一覧は、置いてあるファイルの指紋と合う', () => {

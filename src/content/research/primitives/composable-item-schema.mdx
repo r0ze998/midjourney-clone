@@ -1,15 +1,15 @@
 ---
-title: composable-item-schema：別のゲームに持ち込めるアイテムの最小規格
+title: "composable-item-schema：別のゲームに持ち込めるアイテムの 0.1 下書き"
 date: 2026-12-26
 lang: ja
-tags: [アイテム, 規格, JSON Schema, TypeScript]
-summary: 別々に作られたゲームの間でアイテムを運ぶための、いちばん小さな約束です。JSON Schema、TypeScriptの型、検査と持ち込みの関数が入っています。
+tags: [アイテム, 下書き, JSON Schema, TypeScript]
+summary: 0.1 下書き。別々に作られたゲームの間でアイテムを運ぶための、いちばん小さな約束です。JSON Schema、TypeScriptの型、検査と持ち込みの関数が入っています。
 kind: item
 version: 0.1.0
 demo: carry-item
 en:
-  title: "composable-item-schema: a minimal item format that travels between games"
-  summary: The smallest agreement that lets separately built games exchange items. Includes a JSON Schema, TypeScript types, and functions to check and import items.
+  title: "composable-item-schema: a 0.1 draft item format that travels between games"
+  summary: "0.1 Draft. The smallest agreement that lets separately built games exchange items. Includes a JSON Schema, TypeScript types, and functions to check and import items."
 ---
 
 ## 何を解くか
@@ -20,7 +20,7 @@ en:
 - **使い道がない。** 釣りのゲームに剣が来ても、振る相手がいない。
 - **元の情報が消える。** 持ち帰ったとき、剣に刻んだ名前がなくなっている。
 
-この規格は、全部のゲームで同じアイテムを使おうとはしません。運ぶ側が書くのは「元の世界でどのくらい強いか」と「何ができるか」だけで、どんな効果にするかは受け取る側が決めます。
+これは 0.1 の下書きです。全部のゲームで同じアイテムを使おうとはしません。運ぶ側が書くのは「元の世界でどのくらい強いか」と「何ができるか」だけで、どんな効果にするかは受け取る側が決めます。
 
 ## アイテムの形
 
@@ -39,7 +39,7 @@ en:
 
 | 項目 | 意味 |
 |---|---|
-| `spec` | 規格の名前と版。`yukikaze.item/0.1`に固定 |
+| `spec` | 下書きの名前と版。`yukikaze.item/0.1`に固定 |
 | `id` | この1山を指す名前。前半は作ったゲーム |
 | `type` | そのゲームでの種類 |
 | `name` | 画面に出す名前。80文字まで |
@@ -89,7 +89,7 @@ else keepAsSouvenir(got.item); // 使い道がなくても、捨てない
 0.1は、形をそろえるだけの版です。次のことは決めていません。必要なゲームは、別に用意してください。
 
 - **本物かどうか。** このJSONはだれでも書けます。署名や台帳は含みません。
-- **持ち主と複製。** 2つのゲームに同時に持ち込まれても、この規格だけでは気づけません。
+- **持ち主と複製。** 2つのゲームに同時に持ち込まれても、この下書きだけでは気づけません。
 - **`grade`の付け方。** 強さは作った側の自己申告です。全部を1にするゲームを止める仕組みはありません。
 - **ゲームの名前の割り当て。** `harvest`をだれが名乗ってよいかは、決めていません。
 

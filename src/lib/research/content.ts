@@ -9,18 +9,12 @@ import { site, type Lang } from '../../content/site';
 // ページ・.md・llms.txt・部品の JSON・MCP・サイトマップは、すべてここの entries() から作る。
 // だから MDX を 1 つ置けば、全部の出口に載る。
 
-export const SECTIONS = ['logs', 'primitives', 'notes'] as const;
+export const SECTIONS = ['logs', 'primitives', 'design', 'notes'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 const CONTENT = path.join(process.cwd(), 'src/content/research');
 /** 記事から src="…" で読み込むコードの置き場 */
 const CODE = path.join(process.cwd(), 'src/research');
-
-/** 事例メモに必ず要る 3 つの見出し */
-export const NOTE_PARTS: Record<Lang, [overview: string, borrow: string, gap: string]> = {
-  ja: ['概要', '雪風視点で真似る点', '残っている空白'],
-  en: ['Overview', 'What Yukikaze would borrow', 'What is still missing'],
-};
 
 const text = z.string().trim().min(1);
 const front = z.strictObject({
@@ -32,11 +26,12 @@ const front = z.strictObject({
   /** src/research/demos の図の名前。本文に <Demo> がなければ、記事の先頭に出る */
   demo: text.optional(),
   /** 日本語の記事を英語の一覧に載せるときの題名と要約 */
-  en: z.strictObject({ title: text, summary: text, borrow: text.optional(), gap: text.optional() }).optional(),
+  en: z.strictObject({ title: text, summary: text }).optional(),
 });
 const schemas = {
   logs: front,
   primitives: front.extend({ kind: z.enum(['item', 'facility', 'rule']), version: z.string().regex(/^\d+\.\d+\.\d+$/) }),
+  design: front,
   notes: front.extend({ source: z.url(), checked: z.iso.date() }),
 } satisfies Record<Section, z.ZodType>;
 
@@ -137,10 +132,6 @@ function read<S extends Section>(section: S, filename: string): Entry<S> {
   if (section === 'primitives') {
     if (!files.length) fail('部品には、file="…" を付けたコード枠が 1 つ以上要ります。');
     if (new Set(files.map((f) => f.name)).size < files.length) fail('同じ名前のファイルが 2 つあります。');
-  }
-  if (section === 'notes') {
-    const has = firstParagraphs(body);
-    for (const part of NOTE_PARTS[meta.lang]) if (!has[part]) fail(`事例メモには「## ${part}」の見出しと、その文章が要ります。`);
   }
   const format = filename.endsWith('x') ? 'mdx' : 'md';
   return { ...meta, section, slug, format, where, body, files, path: researchPath(meta.lang, section, slug) } as unknown as Entry<S>;

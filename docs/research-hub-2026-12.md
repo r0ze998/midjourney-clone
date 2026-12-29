@@ -4,8 +4,8 @@
 
 ## 何を作ったか
 
-- `/research` と `/en/research`：実験ログ・部品と規格・事例メモの 3 つの棚と、AI 用の口。
-- 最初の 6 本：ログ 1、部品 2（アイテム・施設）、事例メモ 3。ログと部品には、ブラウザで触れる図が 1 つずつ付く。
+- `/research` と `/en/research`：実験ログ・部品・ゲーム設計・記事まとめの棚と、AI 用の口。
+- 最初の公開（2026-12-26）はログ 1、部品 2（アイテム・施設）、事例メモ 3。ログと部品には、ブラウザで触れる図が 1 つずつ付く。2026-12-29 に事例メモは外し、ゲーム設計の記事を足した。
 - 置き場のページは資料として読むので、雨・導入・3D は出さない。文字と罫線だけで組み、明るい・暗いを切り替えられる。
 
 ## 決めたこと（持ち主の回答、2026-12-26）
@@ -27,7 +27,7 @@
 
 | ファイル | 役割 |
 |---|---|
-| `src/content/research/{logs,primitives,notes}/` | 記事。ここに置くだけで載る |
+| `src/content/research/{logs,primitives,design,notes}/` | 記事。ここに置くだけで載る |
 | `src/lib/research/content.ts` | 記事を読み、frontmatter を確かめる。間違いはファイル名と直し方つきで止める |
 | `src/lib/research/render.tsx` | MDX をページにする（見出し・コードの色・表・図） |
 | `src/lib/research/markdown.ts` | `.md`・`/llms.txt`・`/llms-full.txt`。図は説明の文と場所に置き換える |
@@ -81,7 +81,20 @@
 - 断られた分を Vercel が自動でやり直すとは、公式の文書に書いていない。2026-12-27 に、この記録を足したコミットでやり直した。
 - 2026-12-27 13:04（日本時間）：`c71f07e` で公開された。本番で確かめたこと：AI 用の口の 31 項目（全ページの `.md` と `Accept: text/markdown`、MCP の 2 つの版など）、公開の URL からの `npx shadcn add`・`npx skills add`・MCP Inspector、研究の 6 ページと前からある 3 ページの画面、図の操作。
 
-これからの公開で気をつけること：
+## 変更（2026-12-29）
+
+持ち主の指示で、次を変えた。
+
+1. 実験ログ「CONTRACT BLOCK 経済実験 #01：保険×賭博」は残した。数字は変えていない。賭場 8 軒・保険つき 5 軒・客 10 人などは、模型の仮定だと本文と要約に書いた。
+2. 事例メモ 3 本（EVE Frontier、Machinations、OpenZeppelin）を外した。一覧・サイトマップ・llms.txt / llms-full.txt・ページ（日本語の URL。英語の一覧からも消える）から外し、ファイルを削除した。MCP とレジストリはもともと部品だけを載せていた。
+3. 「雪風視点で真似る点」「残っている空白」は、記事からも、事例メモに必須だった見出しからも外した。
+4. 入口の紹介と棚の説明を、持ち主の言葉（2026-12-26）に合わせて短く書き直した。英語はそれに合わせた訳。
+5. 部品 2 つ（composable-item-schema、composable-facility-interface）は残し、一覧・記事・レジストリで「0.1 下書き / Draft」と出した。「雪風の規格」とは呼ばない。
+6. ページ上のライセンス表示（CC BY 4.0 / MIT）を外した。`src/research/LICENSE` は触っていない。
+7. 棚「ゲーム設計 / Game Design」を足し、記事を 2 本（それぞれ日本語と英語）置いた。「ゲームは社会の模型」「見た目先行へのアンチテーゼ」。後者は構想 / 進行中。
+8. この記録に、当日の変更を書いた。
+
+## これからの公開で気をつけること：
 
 - push は main を先に、作業ブランチをあとにする。枠が少ししか残っていなくても、本番が先に取れる。
 - 枠を減らすには、`vercel.json` の `git.deploymentEnabled` に `"claude/*": false` と書く。作業ブランチではデプロイが作られなくなり、プレビューもなくなる（[Git Configuration](https://vercel.com/docs/project-configuration/git-configuration)）。「Ignored Build Step」で止めた分は、枠に数えられる（[Project Settings](https://vercel.com/docs/project-configuration/project-settings)）。

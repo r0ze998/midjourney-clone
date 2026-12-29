@@ -166,7 +166,7 @@ export type Content = {
     heading: string;
     lead: string;
     /** 棚の名前と、何が置いてあるか。tab は、ページの上に並べるときの短い名前（なければ name） */
-    sections: Record<'logs' | 'primitives' | 'notes', { name: string; tab?: string; lead: string }>;
+    sections: Record<'logs' | 'primitives' | 'design' | 'notes', { name: string; tab?: string; lead: string }>;
     agents: { name: string; lead: string; rows: { name: string; text: string; code: string; href?: string }[] };
     overview: string;
     sectionsLabel: string;
@@ -186,9 +186,10 @@ export type Content = {
     version: string;
     kind: string;
     kinds: Record<'item' | 'facility' | 'rule', string>;
+    status: string;
+    draft: string;
     source: string;
     checked: string;
-    licenseText: string;
     lines: (n: number) => string;
     /** 図が出ないときの文。noScript は JavaScript を切っている人に出す */
     demoText: { failed: string; noScript: string };
@@ -430,23 +431,24 @@ const ja: Content = {
   research: {
     navLabel: 'Research',
     meta: {
-      title: '研究と部品 | 株式会社雪風',
-      description: 'コンポーザブルゲーム、ゲーム経済、AIエージェントの実験ログと、そのまま使える部品・規格の公開置き場。株式会社雪風の研究。',
+      title: '研究とツール | 株式会社雪風',
+      description: 'ゲーム開発で使える研究とツールの置き場です。アイテムや施設のような部品と、試した記録を置いています。AIエージェントからも読めます。',
     },
     heading: 'Research & Primitives',
-    lead: 'コンポーザブルゲーム、ゲーム経済、AIエージェントの研究を公開しています。記事の図は動かせます。部品は、そのまま自分のゲームに入れられます。どのページもMarkdownで取り出せるので、AIにもそのまま渡せます。',
+    lead: 'ゲーム開発で使える研究とツールの置き場です。アイテムや施設のような部品と、試した記録を置いています。AIエージェントからも読めます。',
     sections: {
-      logs: { name: '実験ログ', lead: '問いを立て、動く模型で確かめた記録です。うまくいかなかったことも書きます。' },
-      primitives: { name: '部品と規格', lead: '別々のゲームをつなぐための、アイテム・施設・経済ルールの部品です。コマンド1つで入ります。' },
-      notes: { name: '事例メモ', lead: 'ほかの人の仕事から、真似ることと、まだ誰も埋めていない空白を書き留めます。' },
+      logs: { name: '実験ログ', lead: '試した記録です。' },
+      primitives: { name: '部品', lead: 'ゲーム開発の部品です。アイテムや施設など。コピーして使わなくてもかまいません。' },
+      design: { name: 'ゲーム設計', tab: '設計', lead: 'ゲーム設計の記事です。' },
+      notes: { name: '記事まとめ', tab: 'まとめ', lead: '記事をまとめたりします。' },
     },
     agents: {
-      name: 'AIから使う',
-      lead: 'Claude CodeやCursorなどのAIが、ここにあるものを直接読み込むための入口です。どれも登録や鍵は要りません。',
+      name: 'AIエージェント向け',
+      lead: 'AIエージェントのための入口です。',
       rows: [
-        { name: '部品を入れる', text: 'どのプロジェクトにも入ります。components.jsonは要りません。', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
-        { name: 'MCPでつなぐ', text: '部品の一覧と中身を、AIが会話の途中で引けます。', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
-        { name: 'スキルを入れる', text: 'この置き場の規格でゲームを作る手順を、AIに覚えさせます。', code: `npx skills add ${site.url}` },
+        { name: '部品を入れる', text: '部品をプロジェクトに入れます。', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
+        { name: 'MCPでつなぐ', text: '部品の一覧と中身を引けます。', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
+        { name: 'スキルを入れる', text: '部品の使い方をAIに渡します。', code: `npx skills add ${site.url}` },
         { name: '目次を読ませる', text: '全記事と全部品の場所と要約です。全文はllms-full.txtにあります。', code: `${site.url}/llms.txt`, href: '/llms.txt' },
         { name: 'ページをMarkdownで読む', text: '/researchのどのページも、URLの最後に.mdを付けるとMarkdownになります。', code: `${site.url}/research.md`, href: '/research.md' },
       ],
@@ -468,9 +470,10 @@ const ja: Content = {
     version: '版',
     kind: '種類',
     kinds: { item: 'アイテム', facility: '施設', rule: '経済ルール' },
+    status: '状態',
+    draft: '0.1 下書き',
     source: '出典',
     checked: '確認日',
-    licenseText: '文章はCC BY 4.0、コードとスキーマはMIT。',
     lines: (n) => `${n}行`,
     demoText: { failed: '図を読み込めませんでした。ページを読み込み直してください。', noScript: 'この図を動かすには、JavaScriptを有効にしてください。' },
     empty: 'まだ記事がありません。',
@@ -698,24 +701,25 @@ const en: Content = {
   research: {
     navLabel: 'Research',
     meta: {
-      title: 'Research & Primitives | Yukikaze Inc.',
-      description: 'Experiment logs and ready-to-use primitives for composable games, game economies and AI agents, from Yukikaze Inc.',
+      title: 'Research and tools | Yukikaze Inc.',
+      description: 'A place for research and tools that can be used in game development. It holds parts such as items and facilities, and records of things we tried. AI agents can read it too.',
     },
     heading: 'Research & Primitives',
-    lead: 'Our open research on composable games, game economies and AI agents. The figures run in your browser, the primitives install into your own game, and every page is available as Markdown for your agent.',
+    lead: 'A place for research and tools that can be used in game development. It holds parts such as items and facilities, and records of things we tried. AI agents can read it too.',
     sections: {
-      logs: { name: 'Experiment logs', tab: 'Logs', lead: 'A question, a working model and what it showed, including what did not work.' },
-      primitives: { name: 'Primitives', lead: 'Items, facilities and economic rules for connecting separate games. Each installs with one command.' },
-      notes: { name: 'Case notes', tab: 'Notes', lead: 'What we would borrow from other people’s work, and the gaps nobody has filled yet.' },
+      logs: { name: 'Experiment logs', tab: 'Logs', lead: 'Records of things we tried.' },
+      primitives: { name: 'Parts', lead: 'Parts for game development. Items, facilities, and the like. You do not have to copy and paste them.' },
+      design: { name: 'Game Design', tab: 'Design', lead: 'Articles on game design.' },
+      notes: { name: 'Article roundups', tab: 'Roundups', lead: 'Places for rounding up articles.' },
     },
     agents: {
-      name: 'For agents',
-      lead: 'How Claude Code, Cursor and other agents can load everything here directly. No sign-up, no keys.',
+      name: 'For AI agents',
+      lead: 'An entrance for AI agents.',
       rows: [
-        { name: 'Install a primitive', text: 'Works in any project. No components.json needed.', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
-        { name: 'Connect over MCP', text: 'Lets an agent look up primitives in the middle of a conversation.', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
-        { name: 'Add the skill', text: 'Teaches an agent to build games with the specs published here.', code: `npx skills add ${site.url}` },
-        { name: 'Read the index', text: 'Every article and primitive with a summary. The full text is in llms-full.txt.', code: `${site.url}/llms.txt`, href: '/llms.txt' },
+        { name: 'Install a part', text: 'Puts a part into a project.', code: `npx shadcn@latest add ${site.url}/r/composable-item-schema.json` },
+        { name: 'Connect over MCP', text: 'Looks up the list of parts and their contents.', code: `claude mcp add --transport http yukikaze ${site.url}/api/mcp` },
+        { name: 'Add the skill', text: 'Gives an AI the way to use the parts.', code: `npx skills add ${site.url}` },
+        { name: 'Read the index', text: 'Every article and part with a summary. The full text is in llms-full.txt.', code: `${site.url}/llms.txt`, href: '/llms.txt' },
         { name: 'Read a page as Markdown', text: 'Add .md to the URL of any page under /research.', code: `${site.url}/en/research.md`, href: '/en/research.md' },
       ],
     },
@@ -736,9 +740,10 @@ const en: Content = {
     version: 'Version',
     kind: 'Kind',
     kinds: { item: 'Item', facility: 'Facility', rule: 'Economic rule' },
+    status: 'Status',
+    draft: '0.1 Draft',
     source: 'Source',
     checked: 'Checked',
-    licenseText: 'Text is CC BY 4.0. Code and schemas are MIT.',
     lines: (n) => `${n} lines`,
     demoText: { failed: 'The figure did not load. Please reload the page.', noScript: 'Turn on JavaScript to use this figure.' },
     empty: 'Nothing here yet.',
